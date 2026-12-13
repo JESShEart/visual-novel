@@ -2,7 +2,7 @@
 import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {AssetKind, characterUrl, findAsset, parseAssetPath, PLACEHOLDER_ASSETS, REAL_ASSETS} from './assets';
+import {AssetKind, characterUrl, findAsset, FRAMING_FILES, framingById, parseAssetPath, PLACEHOLDER_ASSETS, REAL_ASSETS} from './assets';
 
 const STORY_DIR = fileURLToPath(new URL('../story', import.meta.url));
 
@@ -35,6 +35,22 @@ describe('assets', () => {
     // voice lines are optional until there are voice files
     const missing = storyReferences().filter((ref) => ref.kind !== 'voice' && !findAsset(ref.kind, ref.id));
     expect(missing.map((ref) => `${ref.file}: no ${ref.kind}/${ref.id}`)).toEqual([]);
+  });
+
+  it('gives every framing file an image of its own beside it', () => {
+    const orphans = (['real', 'placeholder'] as const).flatMap((folder) => {
+      const assets = folder === 'real' ? REAL_ASSETS : PLACEHOLDER_ASSETS;
+      const images = new Set(assets.filter((a) => a.kind === 'characters').map((a) => a.id));
+      const root = folder === 'real' ? 'src/assets' : 'src/placeholder-assets';
+      return [...FRAMING_FILES[folder].keys()].filter((id) => !images.has(id))
+        .map((id) => `${root}/characters/${id}.json: no image beside it`);
+    });
+    expect(orphans).toEqual([]);
+  });
+
+  it('reads framing files by the id of the image they tune', () => {
+    const files = framingById({'../assets/characters/mara-smile.json': {scale: 1.1}, '../assets/characters/wren.json': {}});
+    expect([...files.keys()]).toEqual(['mara-smile', 'wren']);
   });
 
   it('falls back to a character\'s plain art for a pose it has no art for', () => {

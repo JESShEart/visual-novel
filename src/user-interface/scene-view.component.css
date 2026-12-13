@@ -1,4 +1,14 @@
+/*
+ * How every character is framed. They're drawn taller than the stage and
+ * dropped below its bottom edge, so they stand in front of the background, cut
+ * off around the knees, rather than on its ground. The top of the art sits at
+ * (height - drop) above the bottom of the stage. One image can be tuned on top
+ * of this with a framing file beside it (framing.ts), which sets the
+ * --character-scale, --character-x and --character-y below.
+ */
 .scene-view {
+  --character-height: 128%;
+  --character-drop: 36%;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -20,8 +30,9 @@
 
 .scene-character {
   position: absolute;
-  bottom: 0;
-  height: 88%;
+  bottom: calc(var(--character-y, 0%) - var(--character-drop));
+  height: calc(var(--character-height) * var(--character-scale, 1));
+  margin-left: var(--character-x, 0%);
   display: flex;
   align-items: flex-end;
   justify-content: center;

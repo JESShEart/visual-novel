@@ -1,5 +1,6 @@
 import {IScene, IStagedCharacter} from '../engine/story/IScene';
-import {assetUrl, characterUrl} from './assets';
+import {assetUrl, characterAsset} from './assets';
+import {framingStyle} from './framing';
 import './scene-view.component.css';
 
 /** A neutral stand-in for a character with no art yet: a silhouette with their id on it. */
@@ -13,10 +14,10 @@ function Silhouette({id}: {id: string}) {
 }
 
 function Character({character}: {character: IStagedCharacter}) {
-  const url = characterUrl(character.id, character.pose);
+  const art = characterAsset(character.id, character.pose);
   return (
-    <div className={`scene-character scene-character--${character.position}`}>
-      {url ? <img src={url} alt='' draggable={false}/> : <Silhouette id={character.id}/>}
+    <div className={`scene-character scene-character--${character.position}`} style={framingStyle(art?.framing)}>
+      {art ? <img src={art.url} alt='' draggable={false}/> : <Silhouette id={character.id}/>}
     </div>
   );
 }

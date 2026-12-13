@@ -9,8 +9,15 @@
  * drop the real file into src/assets with the same name, then delete the
  * placeholder (assets.test.ts fails while both are there, so none linger).
  * `npm run placeholders` lists the ones still in use. Once there are none, delete
- * src/placeholder-assets and the placeholder glob below.
+ * src/placeholder-assets and the placeholder globs below.
+ *
+ * A character image can have a framing file beside it with the same name, like
+ * characters/mara.json for characters/mara.webp, to tune how it stands on the
+ * stage (see framing.ts). It belongs to that file only, so replacing the art
+ * leaves the old tuning behind with the placeholder.
  */
+
+import {ICharacterFraming, readFraming} from './framing';
 
 export type AssetKind = 'backgrounds' | 'characters' | 'music' | 'voice';
 export const ASSET_KINDS: readonly AssetKind[] = ['backgrounds', 'characters', 'music', 'voice'];
@@ -22,11 +29,16 @@ const placeholderFiles = import.meta.glob<string>('../placeholder-assets/*/*.{we
   eager: true, import: 'default', query: '?url',
 });
 
+const realFraming = import.meta.glob<unknown>('../assets/characters/*.json', {eager: true, import: 'default'});
+const placeholderFraming = import.meta.glob<unknown>('../placeholder-assets/characters/*.json', {eager: true, import: 'default'});
+
 export interface IAsset {
   readonly kind: AssetKind;
   readonly id: string;
   readonly url: string;
   readonly placeholder: boolean;
+  /** For a character, its framing file's tuning, if it has one. */
+  readonly framing?: ICharacterFraming;
 }
 
 /** Reads `../assets/backgrounds/tavern.webp` as a kind and an id. */
@@ -36,15 +48,28 @@ export function parseAssetPath(path: string): {kind: AssetKind, id: string} | un
   return {id: match[2], kind: match[1] as AssetKind};
 }
 
-function collect(files: Record<string, string>, placeholder: boolean): IAsset[] {
+/** The framing files in one folder, by character id. */
+export function framingById(files: Record<string, unknown>): Map<string, unknown> {
+  return new Map(Object.entries(files).flatMap(([path, json]) => {
+    const parsed = parseAssetPath(path);
+    return parsed ? [[parsed.id, json] as [string, unknown]] : [];
+  }));
+}
+
+function collect(files: Record<string, string>, framingFiles: Record<string, unknown>, placeholder: boolean): IAsset[] {
+  const framing = framingById(framingFiles);
   return Object.entries(files).flatMap(([path, url]) => {
     const parsed = parseAssetPath(path);
-    return parsed ? [{...parsed, placeholder, url}] : [];
+    if (!parsed) { return []; }
+    const json = parsed.kind === 'characters' ? framing.get(parsed.id) : undefined;
+    return [{...parsed, placeholder, url, ...(json === undefined ? {} : {framing: readFraming(json)})}];
   });
 }
 
-export const REAL_ASSETS: readonly IAsset[] = collect(realFiles, false);
-export const PLACEHOLDER_ASSETS: readonly IAsset[] = collect(placeholderFiles, true);
+export const REAL_ASSETS: readonly IAsset[] = collect(realFiles, realFraming, false);
+export const PLACEHOLDER_ASSETS: readonly IAsset[] = collect(placeholderFiles, placeholderFraming, true);
+/** Every framing file, by folder, so a test can check each one has its image. */
+export const FRAMING_FILES = {placeholder: framingById(placeholderFraming), real: framingById(realFraming)};
 
 const key = (kind: AssetKind, id: string) => `${kind}/${id}`;
 const BY_KEY = new Map<string, IAsset>([
@@ -60,6 +85,8 @@ export function findAsset(kind: AssetKind, id: string | undefined): IAsset | und
 export const assetUrl = (kind: AssetKind, id: string | undefined): string | undefined => findAsset(kind, id)?.url;
 
 /** A character's art for a pose: 'mara-smile' when there is one, else plain 'mara'. */
-export function characterUrl(id: string, pose?: string): string | undefined {
-  return (pose && assetUrl('characters', `${id}-${pose}`)) || assetUrl('characters', id);
+export function characterAsset(id: string, pose?: string): IAsset | undefined {
+  return (pose && findAsset('characters', `${id}-${pose}`)) || findAsset('characters', id);
 }
+
+export const characterUrl = (id: string, pose?: string): string | undefined => characterAsset(id, pose)?.url;
