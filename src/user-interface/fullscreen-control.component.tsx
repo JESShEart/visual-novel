@@ -3,6 +3,7 @@ import {clickSound} from './audio';
 import './corner-controls.css';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
+import {tip} from './tooltip';
 
 function subscribe(onChange: () => void) {
   document.addEventListener('fullscreenchange', onChange);
@@ -28,7 +29,7 @@ export default function FullscreenControl() {
     <GameButton
       variant='icon'
       aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
-      title={fullscreen ? 'Exit full screen' : 'Full screen'}
+      {...tip(fullscreen ? 'Exit full screen' : 'Full screen')}
       onClick={() => { clickSound(); toggleFullscreen(); }}
     >
       <Icon name={fullscreen ? 'exitFullscreen' : 'fullscreen'}/>

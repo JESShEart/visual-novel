@@ -13,6 +13,7 @@ import {
 import SceneThumbnail from './scene-thumbnail.component';
 import {moveInSlotGrid, NAVIGATION_KEYS} from './slotGrid';
 import {useModal} from './useModal';
+import {tip} from './tooltip';
 
 export type SaveLoadMode = 'save' | 'load';
 
@@ -33,6 +34,9 @@ interface IProps {
 
 /** The grid's columns, so Up and Down move a whole row. Keep in step with save-load.component.css. */
 const GRID_COLUMNS = 2;
+
+/** Keys that ask to delete the focused slot's save. Backspace is for keyboards without Delete, like a MacBook's. */
+const DELETE_KEYS: readonly string[] = ['Delete', 'Backspace'];
 
 /** Fields that need the arrow keys for themselves, like text and sliders, so the grid leaves them alone. */
 const isField = (target: EventTarget) =>
@@ -64,7 +68,7 @@ function SlotTile(
   const label = slotLabel(slot);
   const save = state.kind === 'saved' ? state.save : undefined;
   return (
-    <div className='save-slot'>
+    <div className='save-slot' data-slot={slot}>
       {/* eslint-disable-next-line no-restricted-syntax -- one-off: a save slot tile, with its thumbnail and details */}
       <button
         type='button'
@@ -92,7 +96,7 @@ function SlotTile(
         </div>
       </button>
       {state.kind !== 'empty' && (
-        <GameButton variant='icon' className='save-slot-delete' aria-label={`Delete ${label}`} title='Delete' onClick={onDelete}>
+        <GameButton variant='icon' className='save-slot-delete' aria-label={`Delete ${label}`} {...tip('Delete')} onClick={onDelete}>
           <Icon name='remove'/>
         </GameButton>
       )}
@@ -141,13 +145,35 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
     focusAfterTurn.current = undefined;
   }, [page]);
 
+  // deleting takes away the slot's delete button, which had focus, so focus goes to the emptied slot instead
+  const focusAfterDelete = useRef<SlotId | undefined>(undefined);
+  useEffect(() => {
+    if (pending || focusAfterDelete.current === undefined) { return; }
+    gridRef.current?.querySelector<HTMLElement>(`[data-slot='${focusAfterDelete.current}'] .save-slot-tile`)?.focus();
+    focusAfterDelete.current = undefined;
+  }, [pending]);
+
   const rememberSlot = (e: FocusEvent<HTMLDivElement>) => {
     const slot = e.target.closest('.save-slot');
     if (slot) { lastSlot.current = slotsIn(gridRef.current).indexOf(slot as HTMLElement); }
   };
 
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (pending || e.ctrlKey || e.altKey || e.metaKey || isField(e.target)) { return; }
+    if (DELETE_KEYS.includes(e.key)) {
+      // Delete, or Backspace on keyboards without one, asks to delete the focused slot's save
+      const slot = e.target instanceof Element ? e.target.closest<HTMLElement>('.save-slot')?.dataset.slot : undefined;
+      if (slot && readSlot(slot as SlotId).kind !== 'empty') {
+        e.preventDefault();
+        clickSound();
+        setPending({kind: 'delete', slot: slot as SlotId});
+      }
+      return;
+    }
+    if (NAVIGATION_KEYS.includes(e.key)) { navigate(e); }
+  };
+
   const navigate = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (pending || e.ctrlKey || e.altKey || e.metaKey || !NAVIGATION_KEYS.includes(e.key) || isField(e.target)) { return; }
     e.preventDefault();
     const slot = e.target instanceof Element ? e.target.closest('.save-slot') : null;
     const index = slot ? slotsIn(gridRef.current).indexOf(slot as HTMLElement) : -1;
@@ -173,10 +199,10 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
       role='dialog'
       aria-modal
       aria-label={mode === 'save' ? 'Save' : 'Load'}
-      onKeyDown={navigate}
+      onKeyDown={onKeyDown}
     >
       <div className='modal-screen-header'>
-        <GameButton variant='icon' aria-label='Close' title='Close' onClick={() => { clickSound(); onClose(); }}>
+        <GameButton variant='icon' aria-label='Close' {...tip('Close')} onClick={() => { clickSound(); onClose(); }}>
           <Icon name='back'/>
         </GameButton>
         {canSave
@@ -234,7 +260,7 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
           message={`${slotLabel(pending.slot)} will be gone for good.`}
           confirmLabel='Yes, delete'
           danger
-          onConfirm={() => { deleteSlot(pending.slot); setPending(undefined); }}
+          onConfirm={() => { deleteSlot(pending.slot); focusAfterDelete.current = pending.slot; setPending(undefined); }}
           onCancel={() => setPending(undefined)}
         />
       )}

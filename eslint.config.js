@@ -36,6 +36,9 @@ export default defineConfig([
         selector: "JSXOpeningElement[name.name='button']",
         message: 'Use <GameButton> for buttons (see "Buttons" in CLAUDE.md). '
           + 'For an accepted one-off, add: eslint-disable-next-line no-restricted-syntax -- one-off: <why>',
+      }, {
+        selector: "JSXOpeningElement[name.name=/^([a-z]|GameButton$)/] > JSXAttribute[name.name='title']",
+        message: 'Use the game\'s tooltip, {...tip(\'text\')} from tooltip.ts, instead of a title attribute (see "Tooltips" in CLAUDE.md).',
       }],
     },
   },

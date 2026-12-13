@@ -6,6 +6,7 @@ import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './modal.css';
 import {useModal} from './useModal';
+import {tip} from './tooltip';
 
 /** The history: every line so far this session (and the last ones from a loaded save), newest at the bottom. */
 export default function Backlog({entries, onClose}: {entries: readonly IBacklogEntry[], onClose: () => void}) {
@@ -18,7 +19,7 @@ export default function Backlog({entries, onClose}: {entries: readonly IBacklogE
   return (
     <div ref={ref} className='modal-screen backlog' role='dialog' aria-modal aria-label='History'>
       <div className='modal-screen-header'>
-        <GameButton variant='icon' aria-label='Close' title='Close' onClick={() => { clickSound(); onClose(); }}>
+        <GameButton variant='icon' aria-label='Close' {...tip('Close')} onClick={() => { clickSound(); onClose(); }}>
           <Icon name='back'/>
         </GameButton>
         <h2>History</h2>

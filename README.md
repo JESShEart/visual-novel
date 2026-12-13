@@ -79,9 +79,10 @@ Ctrl, Alt or Command held and the browser's own, like Ctrl+A and Ctrl+S, keep wo
 rebound. While Auto or Skip is on, a badge in
 the top left corner says so and its quick menu button is filled in.
 
-On the save and load screen, the arrow keys move between slots from wherever focus is, and going right from the right
-column or left from the left one turns the page. Page Up and Page Down turn the page too, and Home and End go to the
-first and last slot on it. Screens close with Esc, a right click, or the key that
+On the save and load screen, the arrow keys move between slots from wherever focus is, and going past the edge of the
+grid in any direction turns the page. Page Up and Page Down turn the page too, and Home and End go to the
+first and last slot on it. Delete (or Backspace) asks to delete the save in the focused slot. Screens close with Esc, a
+right click, or the key that
 opened them (M, O or L). A confirmation or the menu also
 closes on a click outside it. The quick menu along the text box has the same actions. The game autosaves at every choice and when you return to the
 title screen.

@@ -98,6 +98,28 @@ describe('menu keys', () => {
 });
 
 describe('closing screens', () => {
+  it.each([
+    ['Save', 'Save'], ['Load', 'Load'], ['Options', 'Options'], ['History', 'History'], ['Menu', 'Menu'],
+  ])('keeps Tab inside %s instead of closing it', (open, name) => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button(open));
+    const dialog = screen.getByRole('dialog', {name});
+    const corner = document.querySelector('.corner-controls')!;
+    const visited = new Set<Element>();
+    for (let i = 0; i < 60; i++) {
+      fireEvent.keyDown(document.activeElement!, {key: 'Tab', shiftKey: i >= 30});
+      const active = document.activeElement!;
+      expect(dialog.contains(active) || corner.contains(active)).toBe(true);
+      visited.add(active);
+    }
+    expect(screen.getByRole('dialog', {name})).toBe(dialog);
+    // it went round onto the mute button and back into the screen
+    expect([...visited].some((e) => corner.contains(e))).toBe(true);
+    expect([...visited].some((e) => dialog.contains(e))).toBe(true);
+  });
+
+
   it('closes a screen with the key that opened it', () => {
     render(<App/>);
     fireEvent.click(button('New Story'));
@@ -194,6 +216,17 @@ describe('save screen', () => {
     expect(focused()).toMatch(/^Slot 4/);
   });
 
+  it('turns the page past the top and bottom rows, keeping the column', () => {
+    openSave();
+    button(/^Slot 6/).focus();
+    press('ArrowDown');
+    onPage('Page 2');
+    expect(focused()).toMatch(/^Slot 8/);
+    press('ArrowUp');
+    onPage('Page 1');
+    expect(focused()).toMatch(/^Slot 6/);
+  });
+
   it('reaches the autosave and quicksave on the left of page 1', () => {
     openSave();
     button(/^Slot 5/).focus();
@@ -229,6 +262,37 @@ describe('save screen', () => {
     press('PageUp');
     onPage('Page 1');
     expect(focused()).toMatch(/^Slot 1/);
+  });
+
+  it('puts focus back on a slot after deleting or overwriting it', () => {
+    openSave();
+    fireEvent.click(button(/^Slot 1/));
+    // overwriting keeps the slot's tile, so focus comes back to it
+    button(/^Slot 1/).focus();
+    fireEvent.click(button(/^Slot 1/));
+    fireEvent.click(button('Overwrite'));
+    expect(focused()).toMatch(/^Slot 1: /);
+    // deleting takes away the delete button that had focus, so focus goes to the emptied slot
+    button('Delete Slot 1').focus();
+    fireEvent.click(button('Delete Slot 1'));
+    fireEvent.click(button('Yes, delete'));
+    expect(focused()).toBe('Slot 1: empty');
+  });
+
+  it('asks to delete the focused slot with Delete or Backspace', () => {
+    openSave();
+    fireEvent.click(button(/^Slot 1/));
+    button(/^Slot 1/).focus();
+    press('Delete');
+    expect(screen.getByRole('alertdialog', {name: 'Delete this save?'})).toBeTruthy();
+    fireEvent.click(button('Cancel'));
+    expect(focused()).toMatch(/^Slot 1: /);
+    press('Backspace');
+    fireEvent.click(button('Yes, delete'));
+    expect(focused()).toBe('Slot 1: empty');
+    // an empty slot has nothing to delete
+    press('Delete');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('leaves the arrow keys alone while a confirmation is open', () => {

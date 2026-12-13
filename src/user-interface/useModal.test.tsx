@@ -5,12 +5,25 @@ import {ABOVE_OVERLAY_ATTRIBUTE, useModal} from './useModal';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-function Dialog({onClose, quiet}: {onClose?: () => void, quiet?: boolean}) {
+function Dialog({onClose, quiet, label = 'Inside'}: {onClose?: () => void, quiet?: boolean, label?: string}) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, {onClose, quiet});
   return (
     <div ref={ref} role='dialog'>
-      <button>Inside</button>
+      <button>{label}</button>
+    </div>
+  );
+}
+
+/** A dialog that opens another on top of it. */
+function Nested() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useModal(ref);
+  return (
+    <div ref={ref} role='dialog'>
+      <button onClick={() => setOpen(true)}>Open nested</button>
+      {open && <Dialog onClose={() => setOpen(false)} label='Nested'/>}
     </div>
   );
 }
@@ -52,22 +65,69 @@ it('moves focus in, makes everything behind inert except kept elements, and undo
   expect(document.activeElement).toBe(button('Open'));
 });
 
-it('closes when keyboard focus lands outside it', () => {
+const tab = (shiftKey = false) => fireEvent.keyDown(document.activeElement ?? window, {key: 'Tab', shiftKey});
+
+it('keeps Tab going round the dialog and the kept buttons, without closing it', () => {
   render(<Screen/>);
   fireEvent.click(button('Open'));
-  // jsdom matches :focus-visible for any focus, as a browser does for Tab
-  act(() => button('Kept').focus());
-  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(document.activeElement).toBe(button('Inside'));
+  tab();
+  expect(document.activeElement).toBe(button('Kept'));
+  expect(screen.queryByRole('dialog')).not.toBeNull();
+  tab();
+  expect(document.activeElement).toBe(button('Inside'));
+  tab(true);
+  expect(document.activeElement).toBe(button('Kept'));
+  tab(true);
+  expect(document.activeElement).toBe(button('Inside'));
 });
 
-it('stays open when a click focuses something outside it', () => {
+it('skips anything hidden by CSS, so Tab never seems stuck', () => {
   render(<Screen/>);
   fireEvent.click(button('Open'));
-  // a browser doesn't match :focus-visible for focus from a click
-  const matches = Element.prototype.matches;
-  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) {
-    return selector === ':focus-visible' ? false : matches.call(this, selector);
-  });
+  // jsdom has no layout, so stand in for a browser that finds the kept button hidden
+  Object.defineProperty(button('Kept'), 'checkVisibility', {value: () => false});
+  tab();
+  expect(document.activeElement).toBe(button('Inside'));
+});
+
+it('leaves Tab to the top dialog when one is open on another', () => {
+  render(<><Screen/><Nested/></>);
+  fireEvent.click(button('Open'));
+  fireEvent.click(button('Open nested'));
+  expect(document.activeElement).toBe(button('Nested'));
+  // the dialog underneath has its own Tab handling, but only the top one moves focus, so Open nested is skipped
+  tab();
+  expect(document.activeElement).toBe(button('Kept'));
+  tab();
+  expect(document.activeElement).toBe(button('Nested'));
+});
+
+it('moves focus once per Tab even after a hot reload loads this module a second time', async () => {
+  // the save screen opened before the reload keeps the old copy; the confirmation inside it opens with the new one
+  vi.resetModules();
+  const reloaded = await import('./useModal');
+  function Reloaded() {
+    const ref = useRef<HTMLDivElement>(null);
+    reloaded.useModal(ref, {onClose: () => undefined});
+    return <div ref={ref} role='dialog'><button>Cancel</button><button>Yes</button></div>;
+  }
+  function Outer() {
+    const ref = useRef<HTMLDivElement>(null);
+    const [open, setOpen] = useState(false);
+    useModal(ref, {onClose: () => undefined});
+    return <div ref={ref} role='dialog'><button onClick={() => setOpen(true)}>Ask</button>{open && <Reloaded/>}</div>;
+  }
+  render(<Outer/>);
+  fireEvent.click(button('Ask'));
+  expect(document.activeElement).toBe(button('Cancel'));
+  tab();
+  expect(document.activeElement).toBe(button('Yes'));
+});
+
+it('stays open when something outside it takes focus', () => {
+  render(<Screen/>);
+  fireEvent.click(button('Open'));
   act(() => button('Kept').focus());
   expect(screen.queryByRole('dialog')).not.toBeNull();
 });

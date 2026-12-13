@@ -1,4 +1,4 @@
-import {actionFor, bindKey, DEFAULT_BINDINGS, keyLabel, keysHint, normalizeKey, readBindings, unbindKey} from './Controls';
+import {actionFor, bindKey, DEFAULT_BINDINGS, keyLabel, normalizeKey, readBindings, unbindKey} from './Controls';
 
 describe('actionFor', () => {
   it('finds the action a bare key is bound to', () => {
@@ -60,13 +60,5 @@ describe('key names', () => {
     expect(keyLabel('Control')).toBe('Ctrl');
     expect(keyLabel('PageUp')).toBe('Page Up');
     expect(keyLabel('ArrowDown')).toBe('Down');
-  });
-});
-
-describe('keysHint', () => {
-  it('lists an action\'s keys, or nothing when it has none', () => {
-    expect(keysHint(DEFAULT_BINDINGS, 'history')).toBe('L, Page Up or Up');
-    expect(keysHint(DEFAULT_BINDINGS, 'auto')).toBe('A');
-    expect(keysHint(unbindKey(DEFAULT_BINDINGS, 'auto', 'a'), 'auto')).toBe('');
   });
 });

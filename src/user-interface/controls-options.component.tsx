@@ -7,6 +7,7 @@ import './controls-options.component.css';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {updateSettings, useSettings} from './settingsStore';
+import {tip} from './tooltip';
 
 /** Ways in that aren't keys to rebind, listed so every control can be found in one place. */
 const FIXED: readonly {label: string, keys: readonly string[]}[] = [
@@ -101,7 +102,7 @@ export default function ControlsOptions() {
                         size='small'
                         className='controls-key'
                         aria-label={`Remove ${keyLabel(key)} from ${ACTION_LABEL[action]}`}
-                        title='Remove this key'
+                        {...tip('Remove this key')}
                         onClick={() => {
                           clickSound();
                           updateSettings({controls: unbindKey(controls, action, key)});

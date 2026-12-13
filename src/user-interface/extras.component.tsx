@@ -4,6 +4,7 @@ import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './modal.css';
 import {useModal} from './useModal';
+import {tip} from './tooltip';
 
 /** A stub for the genre's usual extras, so the title menu has its place ready. */
 export default function Extras({onClose}: {onClose: () => void}) {
@@ -12,7 +13,7 @@ export default function Extras({onClose}: {onClose: () => void}) {
   return (
     <div ref={ref} className='modal-screen' role='dialog' aria-modal aria-label='Extras'>
       <div className='modal-screen-header'>
-        <GameButton variant='icon' aria-label='Close' title='Close' onClick={() => { clickSound(); onClose(); }}>
+        <GameButton variant='icon' aria-label='Close' {...tip('Close')} onClick={() => { clickSound(); onClose(); }}>
           <Icon name='back'/>
         </GameButton>
         <h2>Extras</h2>

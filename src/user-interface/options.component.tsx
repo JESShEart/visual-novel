@@ -18,6 +18,7 @@ import {clearAll} from './storage';
 import TextBox from './text-box.component';
 import {useModal} from './useModal';
 import {GAME_VERSION} from './version';
+import {tip} from './tooltip';
 
 const SECTIONS = ['Audio', 'Text', 'Controls', 'Display', 'Accessibility', 'Data', 'About'] as const;
 type Section = typeof SECTIONS[number];
@@ -156,7 +157,7 @@ export default function Options({onClose}: {onClose: () => void}) {
   return (
     <div ref={ref} className='modal-screen options' role='dialog' aria-modal aria-label='Options'>
       <div className='modal-screen-header'>
-        <GameButton variant='icon' aria-label='Close' title='Close' onClick={() => { clickSound(); onClose(); }}>
+        <GameButton variant='icon' aria-label='Close' {...tip('Close')} onClick={() => { clickSound(); onClose(); }}>
           <Icon name='back'/>
         </GameButton>
         <h2>Options</h2>

@@ -14,6 +14,7 @@ import {usePreferences} from './user-interface/preferences';
 import SaveLoad from './user-interface/save-load.component';
 import {latestSave, useSavesVersion} from './user-interface/saveStore';
 import TitleScreen, {TitleAction} from './user-interface/title-screen.component';
+import TooltipLayer from './user-interface/tooltip.component';
 
 type Screen =
   | {readonly kind: 'title', readonly overlay?: 'load' | 'options' | 'extras'}
@@ -81,10 +82,13 @@ function Screens() {
 export default function App() {
   usePreferences();
   return (
-    <GameStage>
-      <Screens/>
-      {/* after every screen, so Tab reaches the corner last, and above every overlay, so they always work */}
-      <CornerControls/>
-    </GameStage>
+    <>
+      <GameStage>
+        <Screens/>
+        {/* after every screen, so Tab reaches the corner last, and above every overlay, so they always work */}
+        <CornerControls/>
+      </GameStage>
+      <TooltipLayer/>
+    </>
   );
 }

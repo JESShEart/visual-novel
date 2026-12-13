@@ -1,6 +1,6 @@
 import {MouseEvent, useEffect, useEffectEvent, useRef, useState} from 'react';
 import {IBacklogEntry, ISave, toSave} from '../engine/save/SaveFormat';
-import {Action, actionFor, keysHint, MODIFIER_KEYS, normalizeKey} from '../engine/settings/Controls';
+import {actionFor, MODIFIER_KEYS, normalizeKey} from '../engine/settings/Controls';
 import {autoWaitMs, charactersPerSecond} from '../engine/settings/Settings';
 import {IChoice, IScene, Step} from '../engine/story/IScene';
 import StoryRunner, {IAdvance} from '../engine/story/StoryRunner';
@@ -73,12 +73,11 @@ function begin(start: GameStart): {runner: StoryRunner, first?: IAdvance, error?
 }
 
 /** One button of the quick menu along the text box. */
-function QuickButton({label, title, pressed, onClick}: {label: string, title?: string, pressed?: boolean, onClick: () => void}) {
+function QuickButton({label, pressed, onClick}: {label: string, pressed?: boolean, onClick: () => void}) {
   return (
     <GameButton
       size='small'
       aria-pressed={pressed}
-      title={title}
       // a mouse click leaves focus where it was, so Space goes on reading instead of pressing this again
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => { clickSound(); onClick(); }}
@@ -348,12 +347,6 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
 
   if (error) { return null; }
 
-  /** A quick menu button's tooltip, with the keys bound to it now, such as "Auto (A)". */
-  const hint = (label: string, action: Action, also?: string) => {
-    const ways = [keysHint(settings.controls, action), also].filter(Boolean).join(', or ');
-    return ways ? `${label} (${ways})` : label;
-  };
-  const skipHeldHint = settings.controls.holdSkip.length > 0 ? `hold ${keysHint(settings.controls, 'holdSkip')}` : undefined;
 
   const onStageClick = (e: MouseEvent) => {
     // buttons do their own thing
@@ -401,16 +394,16 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
                 announce={settings.accessibility.announceLines}
               />
               <div className='game-quick-menu quiet-buttons' role='toolbar' aria-label='Quick menu'>
-                <QuickButton label='History' title={hint('History', 'history', 'scroll up')} onClick={() => setOverlay('history')}/>
-                <QuickButton label='Auto' pressed={mode === 'auto'} title={hint('Auto', 'auto')} onClick={toggleAuto}/>
-                <QuickButton label='Skip' pressed={mode === 'skip'} title={hint('Skip', 'skip', skipHeldHint)} onClick={toggleSkip}/>
+                <QuickButton label='History' onClick={() => setOverlay('history')}/>
+                <QuickButton label='Auto' pressed={mode === 'auto'} onClick={toggleAuto}/>
+                <QuickButton label='Skip' pressed={mode === 'skip'} onClick={toggleSkip}/>
                 <QuickButton label='Save' onClick={() => setOverlay({saveLoad: 'save'})}/>
                 <QuickButton label='Load' onClick={() => setOverlay({saveLoad: 'load'})}/>
-                <QuickButton label='Q.Save' title={hint('Quicksave', 'quickSave')} onClick={quickSave}/>
-                <QuickButton label='Q.Load' title={hint('Quickload', 'quickLoad')} onClick={quickLoad}/>
-                <QuickButton label='Options' title={hint('Options', 'options')} onClick={() => setOverlay('options')}/>
-                <QuickButton label='Hide' title={hint('Hide the text', 'hide', 'right click')} onClick={() => setUiHidden(true)}/>
-                <QuickButton label='Menu' title={hint('Menu', 'menu', 'Esc')} onClick={() => setOverlay('menu')}/>
+                <QuickButton label='Q.Save' onClick={quickSave}/>
+                <QuickButton label='Q.Load' onClick={quickLoad}/>
+                <QuickButton label='Options' onClick={() => setOverlay('options')}/>
+                <QuickButton label='Hide' onClick={() => setUiHidden(true)}/>
+                <QuickButton label='Menu' onClick={() => setOverlay('menu')}/>
               </div>
             </div>
           )}

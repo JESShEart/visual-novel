@@ -71,12 +71,6 @@ export function keyLabel(key: string): string {
   return ARROWS[key] ?? NAMES[key] ?? (key.length === 1 ? key.toUpperCase() : key);
 }
 
-/** An action's keys for a tooltip, such as 'L, Page Up or Up', or '' when it has none. */
-export function keysHint(bindings: Bindings, action: Action): string {
-  const labels = bindings[action].map(keyLabel);
-  return labels.length <= 1 ? labels.join('') : `${labels.slice(0, -1).join(', ')} or ${labels.at(-1)}`;
-}
-
 /** Whether a key can be bound at all. */
 export const canBind = (key: string): boolean => !RESERVED_KEYS.includes(normalizeKey(key));
 
