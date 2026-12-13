@@ -95,10 +95,20 @@
     --glow-lift: 1px;
   }
 
-  /* toggle: one of a set, like Sort by; the chosen one has a check mark and an accent edge */
+  /*
+   * toggle: one of a set, like the save pages; the chosen one has a check mark
+   * and an accent edge. Every toggle keeps room for the mark, balanced by the
+   * same room on the right, so picking one never changes its size or moves
+   * its neighbours.
+   */
+  .game-button--toggle::after {
+    content: '';
+    flex: 0 0 auto;
+    width: 1em;
+  }
+
   .game-button--toggle[aria-pressed='true'] {
     --btn-border: var(--accent);
-    font-weight: bold;
   }
 }
 
@@ -123,9 +133,14 @@
   display: none;
 }
 
-.game-button--toggle[aria-pressed='true'] .game-button-check {
+.game-button--toggle .game-button-check {
   display: inline-block;
+  visibility: hidden;
   color: var(--accent);
+}
+
+.game-button--toggle[aria-pressed='true'] .game-button-check {
+  visibility: visible;
 }
 
 /* quiet: no fill or edge until hovered, for the quick menu along the text box */

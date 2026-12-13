@@ -71,7 +71,11 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
 - **States:**
   - Hover lightens the button and glows, and may lift it a little.
   - Pressing darkens it and nudges it down.
-  - A selected toggle shows a check mark and an accent edge.
+  - A selected toggle shows a check mark and an accent edge. Every toggle keeps room for the mark, so picking one moves
+    nothing.
+  - Switching a button on or pressing it never changes its size: no bold, thicker edges or new padding, which would
+    shift the buttons beside it. Change colours instead, as Auto and Skip fill in while on. `buttonStyles.test.ts`
+    checks this.
   - Disabled shows the plain cursor. Dashed edges mean "not available" or "empty", so don't use dashes for anything else.
 - **Keyboard focus is one ring.** `focus-ring.css` draws it on `:focus-visible` for every button, link and input. It is
   never drawn on hover.

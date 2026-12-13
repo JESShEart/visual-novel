@@ -30,13 +30,12 @@
   opacity: 1;
 }
 
-/* Auto and Skip, while on: filled in the accent colour, not just bold, so they read at a glance */
+/* Auto and Skip, while on: filled in the accent colour so they read at a glance, at the same size so nothing shifts */
 .game-quick-menu .game-button[aria-pressed='true'] {
   --btn-bg: var(--accent);
   --btn-bg-hover: var(--accent);
   --btn-color: var(--surface);
   opacity: 1;
-  font-weight: bold;
 }
 
 /*

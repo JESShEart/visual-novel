@@ -63,7 +63,6 @@
 /* the Add button while it waits for a key */
 .controls-keys .game-button[aria-pressed='true'] {
   --btn-border: var(--accent);
-  font-weight: bold;
 }
 
 .controls-notice {
