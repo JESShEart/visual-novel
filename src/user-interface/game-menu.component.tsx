@@ -6,7 +6,7 @@ import {useModal} from './useModal';
 
 export type GameMenuAction = 'resume' | 'save' | 'load' | 'history' | 'options' | 'title';
 
-/** The in-game menu, on Escape or the quick menu's Menu button. */
+/** The in-game menu, on Esc, M or the quick menu's Menu button. Esc, M, a right click or a click outside it close it. */
 export default function GameMenu({onPick}: {onPick: (action: GameMenuAction) => void}) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, {onClose: () => onPick('resume')});
@@ -14,7 +14,8 @@ export default function GameMenu({onPick}: {onPick: (action: GameMenuAction) => 
     <GameButton variant={variant} size='large' onClick={() => { clickSound(); onPick(action); }}>{label}</GameButton>
   );
   return (
-    <div className='modal-scrim'>
+    // clicking outside the menu resumes
+    <div className='modal-scrim' onClick={(e) => { if (e.target === e.currentTarget) { onPick('resume'); } }}>
       <div ref={ref} className='modal-panel game-menu' role='dialog' aria-modal aria-label='Menu'>
         <h2>Menu</h2>
         <div className='game-menu-items'>

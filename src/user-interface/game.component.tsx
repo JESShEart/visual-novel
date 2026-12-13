@@ -20,6 +20,7 @@ import {readSlot, SlotId, writeSlot} from './saveStore';
 import SceneView from './scene-view.component';
 import {hasSeen, markSeen} from './seenLines';
 import {useSettings} from './settingsStore';
+import {openModalCount} from './useModal';
 import TextBox from './text-box.component';
 import {GAME_VERSION} from './version';
 
@@ -251,7 +252,13 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const action = actionFor(settings.controls, e);
     if (action !== 'holdSkip') { cancelHold(); }
-    if (overlay || (e.repeat && action !== 'advance')) { return; }
+    if (e.repeat && action !== 'advance') { return; }
+    if (overlay) {
+      // the key that opened a screen closes it again, unless something is open on top of it
+      const opens = action === 'menu' ? 'menu' : action === 'options' ? 'options' : action === 'history' ? 'history' : undefined;
+      if (opens && opens === overlay && openModalCount() === 1) { e.preventDefault(); setOverlay(undefined); }
+      return;
+    }
     const modified = e.ctrlKey || e.altKey || e.metaKey;
     if (uiHidden) {
       if (!modified && !MODIFIER_KEYS.includes(e.key)) { e.preventDefault(); setUiHidden(false); }
@@ -359,7 +366,11 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
     <div
       className={`game${uiHidden ? ' ui-hidden' : ''}`}
       onClick={onStageClick}
-      onContextMenu={(e) => { e.preventDefault(); setUiHidden((h) => !h); }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        // with a screen open, right click closes it instead (useModal)
+        if (!overlay) { setUiHidden((h) => !h); }
+      }}
       onWheel={(e) => { if (e.deltaY < 0 && !overlay) { setOverlay('history'); } }}
     >
       <SceneView scene={scene}/>

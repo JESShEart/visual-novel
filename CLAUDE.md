@@ -94,8 +94,12 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
   another, like save/load, options, history, extras and the in-game menu. It does four things:
   - It makes everything behind the overlay inert.
   - It moves focus in when the overlay opens, and back where it was when it closes.
-  - If the overlay can be closed, Escape closes it, and so does keyboard focus landing outside it.
-  - A click elsewhere, such as on the mute button, doesn't close it.
+  - If the overlay can be closed, Escape or a right click closes it, and so does keyboard focus landing outside it.
+    With one overlay on another, only the top one closes.
+  - A click elsewhere, such as on the mute button, doesn't close it. A dialog on a scrim (a confirmation, the in-game
+    menu) closes its own way on a click outside it: Cancel, or Resume.
+  - The key that opened a screen closes it again (M the menu, O Options, the History key History). Other game
+    shortcuts do nothing while an overlay is open.
 - **Kept above overlays:** mark an element with `ABOVE_OVERLAY_ATTRIBUTE` to keep it usable above every overlay. The
   mute and full screen buttons are marked this way.
 - **Focus the game moves on its own** uses `focus({focusVisible: false})`, or `quiet: true` on `useModal`. The browser

@@ -97,6 +97,47 @@ describe('menu keys', () => {
   });
 });
 
+describe('closing screens', () => {
+  it('closes a screen with the key that opened it', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.keyDown(window, {key: 'm'});
+    expect(screen.getByRole('dialog', {name: 'Menu'})).toBeTruthy();
+    fireEvent.keyDown(window, {key: 'm'});
+    expect(screen.queryByRole('dialog', {name: 'Menu'})).toBeNull();
+    fireEvent.keyDown(window, {key: 'l'});
+    expect(screen.getByRole('dialog', {name: 'History'})).toBeTruthy();
+    fireEvent.keyDown(window, {key: 'l'});
+    expect(screen.queryByRole('dialog', {name: 'History'})).toBeNull();
+  });
+
+  it('closes only the top screen on Esc or a right click', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button('Save'));
+    fireEvent.click(button(/^Slot 1/));
+    fireEvent.click(button(/^Slot 1/));
+    expect(screen.getByRole('alertdialog', {name: 'Overwrite this save?'})).toBeTruthy();
+    fireEvent.keyDown(window, {key: 'Escape'});
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByRole('dialog', {name: 'Save'})).toBeTruthy();
+    fireEvent.contextMenu(window);
+    expect(screen.queryByRole('dialog', {name: 'Save'})).toBeNull();
+    // and the text box is still showing: the right click closed the screen, it didn't hide the text
+    expect(screen.getByRole('toolbar', {name: 'Quick menu'})).toBeTruthy();
+  });
+
+  it('cancels a confirmation on a click outside it', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button('Menu'));
+    fireEvent.click(button('Return to title'));
+    fireEvent.click(document.querySelector('.modal-scrim:last-of-type')!);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByRole('toolbar', {name: 'Quick menu'})).toBeTruthy();
+  });
+});
+
 describe('controls', () => {
   it('rebinds and turns off keys in Options', () => {
     render(<App/>);

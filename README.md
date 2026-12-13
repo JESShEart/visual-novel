@@ -79,7 +79,8 @@ Ctrl, Alt or Command held and the browser's own, like Ctrl+A and Ctrl+S, keep wo
 rebound. While Auto or Skip is on, a badge in
 the top left corner says so and its quick menu button is filled in.
 
-The quick menu along the text box has the same actions. The game autosaves at every choice and when you return to the
+Screens close with Esc, a right click, or the key that opened them (M, O or L). A confirmation or the menu also
+closes on a click outside it. The quick menu along the text box has the same actions. The game autosaves at every choice and when you return to the
 title screen.
 
 ### Saves
