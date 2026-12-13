@@ -1,0 +1,62 @@
+# Releases the game to the demo site by running `npm run release` (scripts/release.mjs), the same
+# command as a release by hand. See "Releasing" in README.md.
+#
+# Every push to main is a patch release. Run it from the Actions tab to choose minor or major.
+# It needs the DEMOS_TOKEN secret, a token that can push to JESShEart/demos.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+# one release at a time, in order, so two quick merges can't race for the same version
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # to push the version commit and tag to main
+
+jobs:
+  release:
+    # a release by hand pushes its own "Release v…" commit, which is already on the demo site
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'Release v')
+    runs-on: ubuntu-latest
+    env:
+      DEMOS_DIR: ${{ github.workspace }}/demos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: game
+          ref: main # the branch itself, not the pushed commit, as the script expects
+          fetch-depth: 0 # the tags, so the script can tell a version is taken
+      - uses: actions/checkout@v4
+        with:
+          repository: JESShEart/demos
+          ref: master
+          path: demos
+          token: ${{ secrets.DEMOS_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - name: Set the commit author
+        run: |
+          for repo in game demos; do
+            git -C "$repo" config user.name 'github-actions[bot]'
+            git -C "$repo" config user.email '41898828+github-actions[bot]@users.noreply.github.com'
+          done
+      - run: npm ci
+        working-directory: game
+      - run: npm run release -- "$BUMP"
+        working-directory: game
+        env:
+          BUMP: ${{ inputs.bump || 'patch' }}

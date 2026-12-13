@@ -143,6 +143,20 @@ It needs the demos repository cloned next to this one, as `../demos`, or its pat
 If the build fails, it puts everything back and commits nothing. The title screen and Options > About show the version,
 read from `package.json` at build time (`__APP_VERSION__` in `vite.config.ts`).
 
+### Releasing from GitHub
+
+The Release workflow (`.github/workflows/release.yml`) runs the same `npm run release` on GitHub, so every push to
+`main`, such as a merged pull request, is a patch release. For a minor or major one, run Release from the Actions tab
+and pick it. A release made by hand still works; the workflow skips its `Release v…` commit.
+
+The workflow pushes to demos with a token kept in this repository's `DEMOS_TOKEN` secret. To set it up once:
+
+1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to only the
+   demos repository and the permission Contents: Read and write.
+2. Add it as `DEMOS_TOKEN` under this repository's Settings > Secrets and variables > Actions > New repository secret.
+
+When the token expires, make a new one and replace the secret.
+
 ## Installing and offline play
 
 The game is a Progressive Web App, set up by [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) in `vite.config.ts`,
