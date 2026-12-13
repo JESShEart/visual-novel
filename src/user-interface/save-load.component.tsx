@@ -34,6 +34,9 @@ interface IProps {
 /** The grid's columns, so Up and Down move a whole row. Keep in step with save-load.component.css. */
 const GRID_COLUMNS = 2;
 
+/** Keys that ask to delete the focused slot's save. Backspace is for keyboards without Delete, like a MacBook's. */
+const DELETE_KEYS: readonly string[] = ['Delete', 'Backspace'];
+
 /** Fields that need the arrow keys for themselves, like text and sliders, so the grid leaves them alone. */
 const isField = (target: EventTarget) =>
   target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
@@ -92,7 +95,7 @@ function SlotTile(
         </div>
       </button>
       {state.kind !== 'empty' && (
-        <GameButton variant='icon' className='save-slot-delete' aria-label={`Delete ${label}`} title='Delete' onClick={onDelete}>
+        <GameButton variant='icon' className='save-slot-delete' aria-label={`Delete ${label}`} title='Delete (Del)' onClick={onDelete}>
           <Icon name='remove'/>
         </GameButton>
       )}
@@ -154,8 +157,22 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
     if (slot) { lastSlot.current = slotsIn(gridRef.current).indexOf(slot as HTMLElement); }
   };
 
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (pending || e.ctrlKey || e.altKey || e.metaKey || isField(e.target)) { return; }
+    if (DELETE_KEYS.includes(e.key)) {
+      // Delete, or Backspace on keyboards without one, asks to delete the focused slot's save
+      const slot = e.target instanceof Element ? e.target.closest<HTMLElement>('.save-slot')?.dataset.slot : undefined;
+      if (slot && readSlot(slot as SlotId).kind !== 'empty') {
+        e.preventDefault();
+        clickSound();
+        setPending({kind: 'delete', slot: slot as SlotId});
+      }
+      return;
+    }
+    if (NAVIGATION_KEYS.includes(e.key)) { navigate(e); }
+  };
+
   const navigate = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (pending || e.ctrlKey || e.altKey || e.metaKey || !NAVIGATION_KEYS.includes(e.key) || isField(e.target)) { return; }
     e.preventDefault();
     const slot = e.target instanceof Element ? e.target.closest('.save-slot') : null;
     const index = slot ? slotsIn(gridRef.current).indexOf(slot as HTMLElement) : -1;
@@ -181,7 +198,7 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
       role='dialog'
       aria-modal
       aria-label={mode === 'save' ? 'Save' : 'Load'}
-      onKeyDown={navigate}
+      onKeyDown={onKeyDown}
     >
       <div className='modal-screen-header'>
         <GameButton variant='icon' aria-label='Close' title='Close' onClick={() => { clickSound(); onClose(); }}>

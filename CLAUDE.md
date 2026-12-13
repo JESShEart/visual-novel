@@ -127,7 +127,8 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
   Esc to leave full screen, so anything Esc does in the game also needs a rebindable key, like M for the menu.
 - The save and load screen moves between slots as one grid laid out page after page (`slotGrid.ts`). Any arrow key,
   Page Up, Page Down, Home or End starts it from wherever focus is, and an arrow key turns the page at the grid's
-  edge.
+  edge. Delete, or Backspace, asks to delete the focused slot's save. These are the screen's own keys, like a list's,
+  so they aren't in Controls.
   Keys a screen uses to scroll or move never close it, even when they're bound to the action that opened it.
 - A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
 

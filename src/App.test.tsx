@@ -279,6 +279,22 @@ describe('save screen', () => {
     expect(focused()).toBe('Slot 1: empty');
   });
 
+  it('asks to delete the focused slot with Delete or Backspace', () => {
+    openSave();
+    fireEvent.click(button(/^Slot 1/));
+    button(/^Slot 1/).focus();
+    press('Delete');
+    expect(screen.getByRole('alertdialog', {name: 'Delete this save?'})).toBeTruthy();
+    fireEvent.click(button('Cancel'));
+    expect(focused()).toMatch(/^Slot 1: /);
+    press('Backspace');
+    fireEvent.click(button('Yes, delete'));
+    expect(focused()).toBe('Slot 1: empty');
+    // an empty slot has nothing to delete
+    press('Delete');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
   it('leaves the arrow keys alone while a confirmation is open', () => {
     openSave();
     fireEvent.click(button(/^Slot 1/));
