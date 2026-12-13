@@ -8,6 +8,8 @@ export interface IStagedCharacter {
   /** An expression or pose, such as 'smile'. The asset 'mara-smile' is used when it exists, else 'mara'. */
   readonly pose?: string;
   readonly position: StagePosition;
+  /** Mirrored left to right, so two characters can face each other from one image (`# show: wren flip`). */
+  readonly flipped?: true;
 }
 
 /**

@@ -6,6 +6,7 @@ import {EMPTY_SCENE, IScene, IStagedCharacter, STAGE_POSITIONS, StagePosition} f
  *   # bg: tavern              show a background (`# bg: none` clears it)
  *   # show: mara              put a character on stage, in the center
  *   # show: mara smile left   ...with a pose, at left, center or right (either order)
+ *   # show: wren right flip   ...mirrored, to face the other way; it stays mirrored until `unflip`
  *   # hide: mara              take one character off stage
  *   # hide                    take everyone off stage
  *   # music: journey          crossfade to a track (`# music: none` stops it)
@@ -37,18 +38,24 @@ export function parseTag(raw: string): ITag {
   return {args, key};
 }
 
+/** Words in `# show:` that mirror a character or stop mirroring them, so they're never read as a pose. */
+const FLIP_WORDS: readonly string[] = ['flip', 'unflip'];
+
 const isNone = (value: string | undefined) => !value || value.toLowerCase() === 'none';
 
 function show(characters: readonly IStagedCharacter[], args: readonly string[]): readonly IStagedCharacter[] {
   const [id, ...rest] = args;
   if (!id) { return characters; }
   const position = rest.find((arg): arg is StagePosition => STAGE_POSITIONS.includes(arg as StagePosition));
-  const pose = rest.find((arg) => arg !== position);
+  const pose = rest.find((arg) => arg !== position && !FLIP_WORDS.includes(arg));
   const existing = characters.find((c) => c.id === id);
+  // facing carries over, like position, until the story says otherwise
+  const flipped = rest.includes('flip') || (existing?.flipped === true && !rest.includes('unflip'));
   const next: IStagedCharacter = {
     id,
     position: position ?? existing?.position ?? 'center',
     ...(pose ? {pose} : {}),
+    ...(flipped ? {flipped: true} : {}),
   };
   // anyone already standing where they move to steps aside
   const others = characters.filter((c) => c.id !== id && c.position !== next.position);

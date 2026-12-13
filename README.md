@@ -36,6 +36,7 @@ directions are ink tags:
 # bg: tavern              show a background (# bg: none clears it)
 # show: mara              put a character on stage, in the center
 # show: mara smile left   ...with a pose, at left, center or right
+# show: wren right flip   ...mirrored to face the other way, until unflip
 # hide: mara              take one character off stage (# hide alone clears everyone)
 # music: journey          crossfade to a track (# music: none stops it)
 # chapter: The Road       the chapter title the save screen shows

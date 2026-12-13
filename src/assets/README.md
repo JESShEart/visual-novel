@@ -19,7 +19,8 @@ If one image needs nudging, add a framing file beside it with the same name, suc
 ```
 
 `scale` is its height compared with the others, `x` moves it right and `y` moves it up, both in percent of the
-stage. Leave out anything that needs no change. A pose's image, like `mara-smile.webp`, takes its own file.
+stage. `"flip": true` mirrors art drawn facing the other way from the rest, so the story's `# show: <id> flip`
+means the same for everyone. Leave out anything that needs no change. A pose's image, like `mara-smile.webp`, takes its own file.
 Add each file's source and license to the table below, and to the credits in
 `src/user-interface/credits.ts`.
 

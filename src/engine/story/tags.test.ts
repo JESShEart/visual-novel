@@ -61,4 +61,13 @@ describe('applyTags', () => {
   it('ignores tags it does not know', () => {
     expect(applyTags(EMPTY_SCENE, ['todo: later']).scene).toEqual(EMPTY_SCENE);
   });
+
+  it('mirrors a character with flip, keeps it through later shows, and stops with unflip', () => {
+    const flipped = applyTags(EMPTY_SCENE, ['show: wren right flip']).scene;
+    expect(flipped.characters).toEqual([{flipped: true, id: 'wren', position: 'right'}]);
+    // flip is never read as a pose, and facing carries over like position
+    const smiling = applyTags(flipped, ['show: wren smile']).scene;
+    expect(smiling.characters).toEqual([{flipped: true, id: 'wren', pose: 'smile', position: 'right'}]);
+    expect(applyTags(smiling, ['show: wren unflip']).scene.characters).toEqual([{id: 'wren', position: 'right'}]);
+  });
 });

@@ -2,7 +2,7 @@
 # chapter: Chapter One: The Tavern
 # bg: tavern
 # show: mara left
-# show: wren right
+# show: wren right flip
 The tavern was warmer than it had any right to be.
 Wren: You're late. Both of you.
 Mara: Blame the storm.
