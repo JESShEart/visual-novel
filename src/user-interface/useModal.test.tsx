@@ -82,6 +82,15 @@ it('keeps Tab going round the dialog and the kept buttons, without closing it', 
   expect(document.activeElement).toBe(button('Inside'));
 });
 
+it('skips anything hidden by CSS, so Tab never seems stuck', () => {
+  render(<Screen/>);
+  fireEvent.click(button('Open'));
+  // jsdom has no layout, so stand in for a browser that finds the kept button hidden
+  Object.defineProperty(button('Kept'), 'checkVisibility', {value: () => false});
+  tab();
+  expect(document.activeElement).toBe(button('Inside'));
+});
+
 it('leaves Tab to the top dialog when one is open on another', () => {
   render(<><Screen/><Nested/></>);
   fireEvent.click(button('Open'));

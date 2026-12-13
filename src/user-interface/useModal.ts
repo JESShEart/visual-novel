@@ -33,12 +33,15 @@ function inertAllBut(root: Element, keep: Element[]): () => void {
   return () => changed.forEach((element) => { element.inert = false; });
 }
 
-/** What Tab stops at while the dialog is open: everything in it, then the elements kept above overlays. */
+/**
+ * What Tab stops at while the dialog is open: everything in it, then the elements kept above overlays.
+ * Anything hidden, by CSS too, is left out, since focusing it would do nothing and Tab would seem stuck.
+ */
 function tabStops(dialog: HTMLElement): HTMLElement[] {
   const kept = Array.from(document.querySelectorAll<HTMLElement>(`[${ABOVE_OVERLAY_ATTRIBUTE}]`))
     .flatMap((k) => (k.matches(FOCUSABLE) ? [k] : Array.from(k.querySelectorAll<HTMLElement>(FOCUSABLE))));
   return [...Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)), ...kept]
-    .filter((e) => e.tabIndex >= 0 && !e.closest('[inert], [hidden]'));
+    .filter((e) => e.tabIndex >= 0 && !e.closest('[inert], [hidden]') && (e.checkVisibility?.() ?? true));
 }
 
 interface IModalOptions {
