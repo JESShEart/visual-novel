@@ -85,6 +85,18 @@ describe('auto and skip', () => {
   });
 });
 
+describe('menu keys', () => {
+  it('opens the menu with M and Options with O, since Esc leaves full screen', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.keyDown(window, {key: 'm'});
+    expect(screen.getByRole('dialog', {name: 'Menu'})).toBeTruthy();
+    fireEvent.click(button('Resume'));
+    fireEvent.keyDown(window, {key: 'o'});
+    expect(screen.getByRole('dialog', {name: 'Options'})).toBeTruthy();
+  });
+});
+
 describe('controls', () => {
   it('rebinds and turns off keys in Options', () => {
     render(<App/>);

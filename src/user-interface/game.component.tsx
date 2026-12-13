@@ -303,6 +303,12 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
         e.preventDefault();
         quickLoad();
         break;
+      case 'menu':
+        setOverlay('menu');
+        break;
+      case 'options':
+        setOverlay('options');
+        break;
       default:
         break;
     }
@@ -386,9 +392,9 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
                 <QuickButton label='Load' onClick={() => setOverlay({saveLoad: 'load'})}/>
                 <QuickButton label='Q.Save' title={hint('Quicksave', 'quickSave')} onClick={quickSave}/>
                 <QuickButton label='Q.Load' title={hint('Quickload', 'quickLoad')} onClick={quickLoad}/>
-                <QuickButton label='Options' onClick={() => setOverlay('options')}/>
+                <QuickButton label='Options' title={hint('Options', 'options')} onClick={() => setOverlay('options')}/>
                 <QuickButton label='Hide' title={hint('Hide the text', 'hide', 'right click')} onClick={() => setUiHidden(true)}/>
-                <QuickButton label='Menu' title='Menu (Esc)' onClick={() => setOverlay('menu')}/>
+                <QuickButton label='Menu' title={hint('Menu', 'menu', 'Esc')} onClick={() => setOverlay('menu')}/>
               </div>
             </div>
           )}

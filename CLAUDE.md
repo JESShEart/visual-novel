@@ -111,7 +111,8 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
 - Keyboard shortcuts go through `src/engine/settings/Controls.ts`, so the player can see, rebind and turn off each one
   in Options > Controls. Don't check `e.key` for a shortcut anywhere else; add an action there instead.
 - Shortcuts are bare keys. With Ctrl, Alt or Command held they don't fire, so the browser keeps its own shortcuts.
-- Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound.
+- Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound. In full screen the browser keeps
+  Esc to leave full screen, so anything Esc does in the game also needs a rebindable key, like M for the menu.
 - A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
 
 ## Fonts

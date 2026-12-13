@@ -10,7 +10,7 @@ import {updateSettings, useSettings} from './settingsStore';
 
 /** Ways in that aren't keys to rebind, listed so every control can be found in one place. */
 const FIXED: readonly {label: string, keys: readonly string[]}[] = [
-  {label: 'Menu, or close a screen', keys: ['Esc']},
+  {label: 'Open the menu, or close a screen (not in full screen)', keys: ['Esc']},
   {label: 'Pick a choice', keys: ['1 to 9']},
   {label: 'Next line', keys: ['Click']},
   {label: 'History', keys: ['Scroll up']},
