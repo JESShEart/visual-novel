@@ -1,9 +1,10 @@
-import {ChangeEvent, ReactNode, useRef, useState} from 'react';
+import {ChangeEvent, ReactNode, useId, useRef, useState} from 'react';
 import {
   AUTO_DELAY_RANGE, BOX_OPACITY_RANGE, charactersPerSecond, MOTION_SETTINGS, SystemOrBoolean, TEXT_SIZES, TextSize, THEMES, ThemeSetting,
 } from '../engine/settings/Settings';
 import {clickSound, SOUNDS} from './audio';
 import ConfirmDialog from './confirm-dialog.component';
+import ControlsOptions from './controls-options.component';
 import {CREDITS} from './credits';
 import GameButton from './game-button.component';
 import {GAME_TITLE} from './gameInfo';
@@ -18,7 +19,7 @@ import TextBox from './text-box.component';
 import {useModal} from './useModal';
 import {GAME_VERSION} from './version';
 
-const SECTIONS = ['Audio', 'Text', 'Display', 'Accessibility', 'Data', 'About'] as const;
+const SECTIONS = ['Audio', 'Text', 'Controls', 'Display', 'Accessibility', 'Data', 'About'] as const;
 type Section = typeof SECTIONS[number];
 
 const THEME_LABEL: {readonly [t in ThemeSetting]: string} = {system: 'System', light: 'Light', dark: 'Dark'};
@@ -78,15 +79,26 @@ function Choices<T extends string>(
   );
 }
 
-function OnOff({label, value, onChange}: {label: string, value: boolean, onChange: (v: boolean) => void}) {
+/** A setting that is simply on or off: a checkbox, with the whole row to click. Checked means the label is true. */
+function CheckboxRow({label, hint, checked, onChange}: {label: string, hint?: string, checked: boolean, onChange: (v: boolean) => void}) {
+  const id = useId();
   return (
-    <Choices
-      label={label}
-      options={['on', 'off'] as const}
-      value={value ? 'on' : 'off'}
-      names={{on: 'On', off: 'Off'}}
-      onChange={(v) => onChange(v === 'on')}
-    />
+    <label className='options-row options-checkbox-row'>
+      <div className='options-label'>
+        <div id={`${id}-label`}>{label}</div>
+        {hint && <div id={`${id}-hint`} className='options-hint'>{hint}</div>}
+      </div>
+      <div className='options-control'>
+        <input
+          type='checkbox'
+          className='options-checkbox'
+          checked={checked}
+          aria-labelledby={`${id}-label`}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          onChange={(e) => { clickSound(); onChange(e.target.checked); }}
+        />
+      </div>
+    </label>
   );
 }
 
@@ -181,9 +193,12 @@ export default function Options({onClose}: {onClose: () => void}) {
               <Row label='Voices' hint='For voice acting, when the story has it.'>
                 <Slider label='Voice volume' value={audio.voice} format={percent} onChange={(voice) => updateSettings({audio: {voice}})}/>
               </Row>
-              <Row label='Mute everything'>
-                <OnOff label='Mute everything' value={audio.muted} onChange={(muted) => updateSettings({audio: {muted}})}/>
-              </Row>
+              <CheckboxRow
+                label='Mute all sound'
+                hint='The speaker button in the top right corner does the same.'
+                checked={audio.muted}
+                onChange={(muted) => updateSettings({audio: {muted}})}
+              />
             </>
           )}
           {section === 'Text' && (
@@ -238,6 +253,7 @@ export default function Options({onClose}: {onClose: () => void}) {
               <TextPreview speed={charactersPerSecond(text.speed)}/>
             </>
           )}
+          {section === 'Controls' && <ControlsOptions/>}
           {section === 'Display' && (
             <>
               <Row label='Theme' hint='System follows your device&apos;s light or dark setting.'>
@@ -262,27 +278,24 @@ export default function Options({onClose}: {onClose: () => void}) {
                   onChange={(reduceMotion) => updateSettings({accessibility: {reduceMotion}})}
                 />
               </Row>
-              <Row label='High contrast' hint='Solid panels, plain colours and stronger edges.'>
-                <OnOff
-                  label='High contrast'
-                  value={accessibility.highContrast}
-                  onChange={(highContrast) => updateSettings({accessibility: {highContrast}})}
-                />
-              </Row>
-              <Row label='Readable text' hint='More space between letters, words and lines.'>
-                <OnOff
-                  label='Readable text'
-                  value={accessibility.readableText}
-                  onChange={(readableText) => updateSettings({accessibility: {readableText}})}
-                />
-              </Row>
-              <Row label='Screen reader' hint='Reads each new line aloud through your screen reader.'>
-                <OnOff
-                  label='Screen reader announcements'
-                  value={accessibility.announceLines}
-                  onChange={(announceLines) => updateSettings({accessibility: {announceLines}})}
-                />
-              </Row>
+              <CheckboxRow
+                label='High contrast'
+                hint='Solid panels, plain colours and stronger edges.'
+                checked={accessibility.highContrast}
+                onChange={(highContrast) => updateSettings({accessibility: {highContrast}})}
+              />
+              <CheckboxRow
+                label='Readable text'
+                hint='More space between letters, words and lines.'
+                checked={accessibility.readableText}
+                onChange={(readableText) => updateSettings({accessibility: {readableText}})}
+              />
+              <CheckboxRow
+                label='Screen reader announcements'
+                hint='Reads each new line aloud through your screen reader.'
+                checked={accessibility.announceLines}
+                onChange={(announceLines) => updateSettings({accessibility: {announceLines}})}
+              />
             </>
           )}
           {section === 'Data' && (

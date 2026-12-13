@@ -30,11 +30,63 @@
   opacity: 1;
 }
 
-/* Auto and Skip, while on */
+/* Auto and Skip, while on: filled in the accent colour, not just bold, so they read at a glance */
 .game-quick-menu .game-button[aria-pressed='true'] {
+  --btn-bg: var(--accent);
+  --btn-bg-hover: var(--accent);
+  --btn-color: var(--surface);
   opacity: 1;
-  color: var(--accent);
   font-weight: bold;
+}
+
+/*
+ * The badge in the top left corner while Auto or Skip is on, so the mode shows
+ * on the scene itself and not only in the quick menu. Its icon moves gently to
+ * say "running"; with reduced motion it holds still.
+ */
+.game-mode-badge {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px 8px 16px;
+  border: 2px solid var(--box-text);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 22px;
+  font-weight: bold;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  animation: game-badge-in 0.2s ease-out;
+}
+
+.game-mode-badge .icon {
+  font-size: 24px;
+}
+
+.game-mode-badge--auto .icon {
+  animation: game-badge-pulse 1.4s ease-in-out infinite;
+}
+
+.game-mode-badge--skip .icon {
+  animation: game-badge-race 0.6s linear infinite;
+}
+
+@keyframes game-badge-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes game-badge-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes game-badge-race {
+  from { transform: translateX(-3px); }
+  to { transform: translateX(3px); }
 }
 
 /* choices float over the scene, above the text box */

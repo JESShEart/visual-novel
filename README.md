@@ -67,10 +67,15 @@ none as a plain gradient, so the story can be written ahead of the art. The app 
 | 1 to 9 | Pick a choice |
 | L, Page Up, Up or scroll up | Open the history |
 | A | Turn Auto on or off |
-| S, or hold Ctrl | Skip lines you've read (Options > Text can make it skip everything) |
+| S, or hold Ctrl | Skip lines you've read (Options > Text can make it skip everything). Holding Ctrl starts after a moment, so Ctrl shortcuts don't set it off. |
 | H or right click | Hide the text to see the scene; any press brings it back |
 | F5 / F9 | Quicksave / quickload |
 | Esc | Open the menu |
+
+These are the defaults. Options > Controls lists every control, and each key can be removed, added or moved to
+another action; an action with no keys is off. Shortcuts never fire with Ctrl, Alt or Command held, so the browser's own
+shortcuts like Ctrl+A and Ctrl+S keep working. Esc and 1 to 9 can't be rebound. While Auto or Skip is on, a badge in
+the top left corner says so and its quick menu button is filled in.
 
 The quick menu along the text box has the same actions. The game autosaves at every choice and when you return to the
 title screen.
@@ -87,10 +92,12 @@ the new story; when it can't, the game says so and returns to the title screen.
 
 ### Options
 
-- **Audio:** master, music, sound effects and voice volumes, and mute.
+- **Audio:** master, music, sound effects and voice volumes, and mute all sound (also the speaker button in the top
+  right corner, beside full screen).
 - **Text:** text speed, auto delay, skip read text only, text size, and text box opacity, with a preview.
+- **Controls:** every keyboard shortcut, to see, rebind or turn off.
 - **Display:** theme (System, Light or Dark). System follows the device's own setting.
-- **Accessibility:** reduce motion (System, Reduce or Full), high contrast, readable text (more spacing in the same
+- **Accessibility:** reduce motion (System, Reduce or Full), and checkboxes for high contrast, readable text (more spacing in the same
   font), and screen reader announcements of each line.
 - **Data:** export and import saves, forget read lines, reset options, delete all data.
 - **About:** credits and the version.
@@ -120,7 +127,7 @@ npm run release -- --no-push # do everything but push, to look it over first; it
 
 It needs the demos repository cloned next to this one, as `../demos`, or its path in `DEMOS_DIR`. It then:
 
-1. checks both repositories are on `master` with nothing uncommitted or unpushed, and pulls the latest,
+1. checks this repository is on `main` and demos on `master`, both with nothing uncommitted or unpushed, and pulls the latest,
 2. runs the lint and tests,
 3. bumps the version in `package.json`,
 4. builds, and replaces `visual-novel/` in the demos repository with the new `dist/`,

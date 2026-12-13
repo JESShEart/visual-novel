@@ -63,7 +63,7 @@ Every button shares one language. `npm run lint` and `buttonStyles.test.ts` enfo
 | `primary` | The one gold call to action on a screen | Continue (or New Story with no saves), Resume, Return to title at The End |
 | `standard` (default) | Everything else | Load, Options, Cancel, the quick menu |
 | `danger` | Confirming something that can't be undone | Yes, delete. Overwrite. |
-| `icon` | A round button with one icon and an `aria-label` | Full screen, mute, every screen's back button, delete a save |
+| `icon` | A round button with one icon and an `aria-label` | Mute, full screen, every screen's back button, delete a save |
 | `toggle` | One choice of a set, with `pressed` | Options sections, theme, text size, save pages |
 
 Sizes are `small` (headers and settings), `medium` (the default) and `large` (a screen's main actions and choices).
@@ -97,13 +97,22 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
   - If the overlay can be closed, Escape closes it, and so does keyboard focus landing outside it.
   - A click elsewhere, such as on the mute button, doesn't close it.
 - **Kept above overlays:** mark an element with `ABOVE_OVERLAY_ATTRIBUTE` to keep it usable above every overlay. The
-  full screen and mute buttons are marked this way.
+  mute and full screen buttons are marked this way.
 - **Focus the game moves on its own** uses `focus({focusVisible: false})`, or `quiet: true` on `useModal`. The browser
   keeps the ring off until the player uses the keyboard. Choices don't take focus when they appear, so Space never picks
   one by accident; the number keys pick them.
-- **The full screen and mute buttons** are on every screen, in that order in the top right corner, and hide with the
-  rest of the interface when the player hides it. Full screen is left out where the browser has none, such as Safari
-  on iPhone.
+- **The mute and full screen buttons** are on every screen in the top right corner, full screen in the very corner as on
+  most web players, and hide with the rest of the interface when the player hides it. Mute silences all sound and shows
+  a speaker; Options > Audio has the same setting as a checkbox. Full screen is left out where the browser has none,
+  such as Safari on iPhone.
+
+## Controls
+
+- Keyboard shortcuts go through `src/engine/settings/Controls.ts`, so the player can see, rebind and turn off each one
+  in Options > Controls. Don't check `e.key` for a shortcut anywhere else; add an action there instead.
+- Shortcuts are bare keys. With Ctrl, Alt or Command held they don't fire, so the browser keeps its own shortcuts.
+- Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound.
+- A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
 
 ## Fonts
 

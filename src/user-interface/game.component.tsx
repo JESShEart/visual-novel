@@ -1,5 +1,6 @@
 import {MouseEvent, useEffect, useEffectEvent, useRef, useState} from 'react';
 import {IBacklogEntry, ISave, toSave} from '../engine/save/SaveFormat';
+import {Action, actionFor, keysHint, MODIFIER_KEYS, normalizeKey} from '../engine/settings/Controls';
 import {autoWaitMs, charactersPerSecond} from '../engine/settings/Settings';
 import {IChoice, IScene, Step} from '../engine/story/IScene';
 import StoryRunner, {IAdvance} from '../engine/story/StoryRunner';
@@ -12,6 +13,7 @@ import {DEV_START_AT} from './devSettings';
 import './game.component.css';
 import GameButton from './game-button.component';
 import GameMenu, {GameMenuAction} from './game-menu.component';
+import Icon from './icon.component';
 import Options from './options.component';
 import SaveLoad, {SaveLoadMode} from './save-load.component';
 import {readSlot, SlotId, writeSlot} from './saveStore';
@@ -43,9 +45,8 @@ interface IView {
   readonly id: number;
 }
 
-/** Keys that are the player's to press while reading. See "Controls" in README.md. */
-const ADVANCE_KEYS = [' ', 'Enter', 'PageDown', 'ArrowDown'];
-const HISTORY_KEYS = ['PageUp', 'ArrowUp', 'l'];
+/** How long the skip key must be held before skipping starts. */
+const HOLD_SKIP_DELAY_MS = 250;
 
 function begin(start: GameStart): {runner: StoryRunner, first?: IAdvance, error?: string} {
   const runner = new StoryRunner(story);
@@ -123,6 +124,8 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
   });
   const [complete, setComplete] = useState(false);
   const [mode, setMode] = useState<Mode>('normal');
+  /** Whether skip is on only while the skip key is held. */
+  const [heldSkip, setHeldSkip] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
   const [overlay, setOverlay] = useState<Overlay | undefined>();
   const [toast, setToast] = useState<{text: string, id: number} | undefined>();
@@ -173,6 +176,8 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
     // skip stops at choices and at new text; auto waits at choices until one is picked
     if (mode === 'skip' && !canSkip(next.step)) { setMode('normal'); }
   };
+
+  const toggleAuto = () => setMode(mode === 'auto' ? 'normal' : 'auto');
 
   const toggleSkip = () => {
     if (mode === 'skip') { setMode('normal'); } else if (canSkip(step)) { setMode('skip'); } else { notify('Nothing read to skip'); }
@@ -236,42 +241,81 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
     return () => window.clearTimeout(timer);
   }, [mode, overlay, step, skippable]);
 
+  // holding the skip key skips only after a moment, so a shortcut like Ctrl+A never sets it off
+  const holdTimer = useRef<number | undefined>(undefined);
+  const cancelHold = () => { window.clearTimeout(holdTimer.current); holdTimer.current = undefined; };
+  useEffect(() => cancelHold, []);
+
+  const startHoldSkip = useEffectEvent(() => { if (canSkip(step)) { setMode('skip'); setHeldSkip(true); } });
+
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (overlay || e.repeat && e.key !== 'Control') { return; }
-    const onButton = e.target instanceof HTMLElement && e.target.closest('button, input, select, textarea');
-    if (uiHidden) { e.preventDefault(); setUiHidden(false); return; }
-    if (ADVANCE_KEYS.includes(e.key)) {
-      // Space and Enter press a focused button instead, such as a choice
-      if (onButton && (e.key === ' ' || e.key === 'Enter')) { return; }
-      e.preventDefault();
-      press();
-    } else if (HISTORY_KEYS.includes(e.key)) {
-      e.preventDefault();
-      setOverlay('history');
-    } else if (e.key === 'Escape') {
+    const action = actionFor(settings.controls, e);
+    if (action !== 'holdSkip') { cancelHold(); }
+    if (overlay || (e.repeat && action !== 'advance')) { return; }
+    const modified = e.ctrlKey || e.altKey || e.metaKey;
+    if (uiHidden) {
+      if (!modified && !MODIFIER_KEYS.includes(e.key)) { e.preventDefault(); setUiHidden(false); }
+      return;
+    }
+    if (e.key === 'Escape' && !modified) {
       setOverlay('menu');
-    } else if (e.key === 'h') {
-      setUiHidden(true);
-    } else if (e.key === 'a') {
-      setMode((m) => (m === 'auto' ? 'normal' : 'auto'));
-    } else if (e.key === 's') {
-      toggleSkip();
-    } else if (e.key === 'Control') {
-      if (mode !== 'skip' && canSkip(step)) { setMode('skip'); }
-    } else if (e.key === 'F5') {
-      e.preventDefault();
-      quickSave();
-    } else if (e.key === 'F9') {
-      e.preventDefault();
-      quickLoad();
-    } else if (step.kind === 'choices' && /^[1-9]$/.test(e.key)) {
+      return;
+    }
+    if (step.kind === 'choices' && !modified && /^[1-9]$/.test(e.key)) {
       const choice = step.choices[Number(e.key) - 1];
       if (choice) { choose(choice); }
+      return;
+    }
+    const onButton = e.target instanceof HTMLElement && e.target.closest('button, input, select, textarea');
+    switch (action) {
+      case 'advance':
+        // Space and Enter press a focused button instead, such as a choice
+        if (onButton && (e.key === ' ' || e.key === 'Enter')) { return; }
+        e.preventDefault();
+        press();
+        break;
+      case 'history':
+        e.preventDefault();
+        setOverlay('history');
+        break;
+      case 'hide':
+        setUiHidden(true);
+        break;
+      case 'auto':
+        toggleAuto();
+        break;
+      case 'skip':
+        toggleSkip();
+        break;
+      case 'holdSkip':
+        if (mode !== 'skip' && holdTimer.current === undefined) {
+          holdTimer.current = window.setTimeout(() => {
+            holdTimer.current = undefined;
+            startHoldSkip();
+          }, HOLD_SKIP_DELAY_MS);
+        }
+        break;
+      case 'quickSave':
+        e.preventDefault();
+        quickSave();
+        break;
+      case 'quickLoad':
+        e.preventDefault();
+        quickLoad();
+        break;
+      default:
+        break;
     }
   });
   const onKeyUp = useEffectEvent((e: KeyboardEvent) => {
-    // holding Control skips only while held
-    if (e.key === 'Control' && mode === 'skip') { setMode('normal'); }
+    // the skip key skips only while held
+    if (settings.controls.holdSkip.includes(normalizeKey(e.key))) {
+      cancelHold();
+      if (heldSkip) {
+        setHeldSkip(false);
+        if (mode === 'skip') { setMode('normal'); }
+      }
+    }
   });
   useEffect(() => {
     const down = (e: KeyboardEvent) => onKey(e);
@@ -285,6 +329,13 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
   }, []);
 
   if (error) { return null; }
+
+  /** A quick menu button's tooltip, with the keys bound to it now, such as "Auto (A)". */
+  const hint = (label: string, action: Action, also?: string) => {
+    const ways = [keysHint(settings.controls, action), also].filter(Boolean).join(', or ');
+    return ways ? `${label} (${ways})` : label;
+  };
+  const skipHeldHint = settings.controls.holdSkip.length > 0 ? `hold ${keysHint(settings.controls, 'holdSkip')}` : undefined;
 
   const onStageClick = (e: MouseEvent) => {
     // buttons do their own thing
@@ -306,6 +357,8 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
       onWheel={(e) => { if (e.deltaY < 0 && !overlay) { setOverlay('history'); } }}
     >
       <SceneView scene={scene}/>
+      {/* says when Auto or Skip turns on, for screen readers; the badge shows it on screen */}
+      <p className='visually-hidden' role='status'>{mode === 'auto' ? 'Auto on' : mode === 'skip' ? 'Skipping' : ''}</p>
       {!uiHidden && (
         <>
           {step.kind === 'choices' && <Choices choices={step.choices} onChoose={choose}/>}
@@ -326,22 +379,23 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
                 announce={settings.accessibility.announceLines}
               />
               <div className='game-quick-menu quiet-buttons' role='toolbar' aria-label='Quick menu'>
-                <QuickButton label='History' title='History (L, Page Up or scroll up)' onClick={() => setOverlay('history')}/>
-                <QuickButton
-                  label='Auto'
-                  pressed={mode === 'auto'}
-                  title='Auto (A)'
-                  onClick={() => setMode(mode === 'auto' ? 'normal' : 'auto')}
-                />
-                <QuickButton label='Skip' pressed={mode === 'skip'} title='Skip (S, or hold Ctrl)' onClick={toggleSkip}/>
+                <QuickButton label='History' title={hint('History', 'history', 'scroll up')} onClick={() => setOverlay('history')}/>
+                <QuickButton label='Auto' pressed={mode === 'auto'} title={hint('Auto', 'auto')} onClick={toggleAuto}/>
+                <QuickButton label='Skip' pressed={mode === 'skip'} title={hint('Skip', 'skip', skipHeldHint)} onClick={toggleSkip}/>
                 <QuickButton label='Save' onClick={() => setOverlay({saveLoad: 'save'})}/>
                 <QuickButton label='Load' onClick={() => setOverlay({saveLoad: 'load'})}/>
-                <QuickButton label='Q.Save' title='Quicksave (F5)' onClick={quickSave}/>
-                <QuickButton label='Q.Load' title='Quickload (F9)' onClick={quickLoad}/>
+                <QuickButton label='Q.Save' title={hint('Quicksave', 'quickSave')} onClick={quickSave}/>
+                <QuickButton label='Q.Load' title={hint('Quickload', 'quickLoad')} onClick={quickLoad}/>
                 <QuickButton label='Options' onClick={() => setOverlay('options')}/>
-                <QuickButton label='Hide' title='Hide the text (H or right click)' onClick={() => setUiHidden(true)}/>
+                <QuickButton label='Hide' title={hint('Hide the text', 'hide', 'right click')} onClick={() => setUiHidden(true)}/>
                 <QuickButton label='Menu' title='Menu (Esc)' onClick={() => setOverlay('menu')}/>
               </div>
+            </div>
+          )}
+          {mode !== 'normal' && (
+            <div className={`game-mode-badge game-mode-badge--${mode}`} aria-hidden>
+              <Icon name={mode === 'skip' ? 'skip' : 'play'}/>
+              <span>{mode === 'skip' ? 'Skipping' : 'Auto'}</span>
             </div>
           )}
           {toast && <div key={toast.id} className='game-toast' role='status'>{toast.text}</div>}

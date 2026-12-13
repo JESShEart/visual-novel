@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import App from './App';
+import {resetSettings} from './user-interface/settingsStore';
 
 /** Stands in for the device's light or dark setting, which jsdom doesn't have. */
 function mockDevice({dark}: {dark: boolean}) {
@@ -17,6 +18,7 @@ const theme = () => document.documentElement.dataset.theme;
 
 beforeEach(() => {
   localStorage.clear();
+  resetSettings();
   mockDevice({dark: true});
 });
 
@@ -38,7 +40,7 @@ describe('App', () => {
     fireEvent.click(button('New Story'));
     expect(screen.getByRole('toolbar', {name: 'Quick menu'})).toBeTruthy();
     fireEvent.click(button('Q.Save'));
-    expect(screen.getByRole('status').textContent).toBe('Quicksaved');
+    expect(screen.getByText('Quicksaved')).toBeTruthy();
     fireEvent.click(button('Menu'));
     fireEvent.click(button('Return to title'));
     fireEvent.click(screen.getAllByRole('button', {name: 'Return to title'}).at(-1)!);
@@ -53,6 +55,82 @@ describe('App', () => {
     fireEvent.click(button('Load'));
     fireEvent.click(button('Autosave and quicksave'));
     expect(button(/^Quicksave: Prologue, saved /)).toBeTruthy();
+  });
+});
+
+describe('auto and skip', () => {
+  const autoButton = () => button('Auto');
+
+  it('turns Auto on with its key and shows it on the scene', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.keyDown(window, {key: 'a'});
+    expect(autoButton().getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('.game-mode-badge')?.textContent).toBe('Auto');
+    expect(screen.getByText('Auto on')).toBeTruthy();
+    fireEvent.keyDown(window, {key: 'a'});
+    expect(autoButton().getAttribute('aria-pressed')).toBe('false');
+    expect(document.querySelector('.game-mode-badge')).toBeNull();
+  });
+
+  it('leaves Ctrl, Alt and Command shortcuts alone', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.keyDown(window, {key: 'Control', ctrlKey: true});
+    fireEvent.keyDown(window, {key: 'a', ctrlKey: true});
+    fireEvent.keyDown(window, {key: 's', metaKey: true});
+    fireEvent.keyUp(window, {key: 'Control'});
+    expect(autoButton().getAttribute('aria-pressed')).toBe('false');
+    expect(button('Skip').getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('controls', () => {
+  it('rebinds and turns off keys in Options', () => {
+    render(<App/>);
+    fireEvent.click(button('Options'));
+    fireEvent.click(button('Controls'));
+    fireEvent.click(button('Remove A from Auto on or off'));
+    fireEvent.click(button('Add a key for Auto on or off'));
+    fireEvent.keyDown(window, {key: 'H'});
+    expect(screen.getByText('H now does Auto on or off, and no longer Hide the text.')).toBeTruthy();
+    expect(button('Remove H from Auto on or off')).toBeTruthy();
+    const saved = JSON.parse(localStorage.getItem('visual-novel/settings')!).controls;
+    expect(saved.auto).toEqual(['h']);
+    expect(saved.hide).toEqual([]);
+
+    fireEvent.click(button('Close'));
+    fireEvent.click(button('New Story'));
+    fireEvent.keyDown(window, {key: 'a'});
+    expect(button('Auto').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.keyDown(window, {key: 'h'});
+    expect(button('Auto').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('keeps Esc for itself: it stops listening instead of closing Options', () => {
+    render(<App/>);
+    fireEvent.click(button('Options'));
+    fireEvent.click(button('Controls'));
+    fireEvent.click(button('Add a key for Skip on or off'));
+    fireEvent.keyDown(window, {key: 'Escape'});
+    expect(screen.getByRole('dialog', {name: 'Options'})).toBeTruthy();
+    expect(button('Add a key for Skip on or off')).toBeTruthy();
+  });
+});
+
+describe('mute', () => {
+  it('is one setting, on the corner button and as a checkbox in Options', () => {
+    render(<App/>);
+    const corner = button('Mute all sound');
+    expect(corner.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(button('Options'));
+    const box = screen.getByRole('checkbox', {name: 'Mute all sound'}) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    expect(box.checked).toBe(true);
+    expect(corner.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(corner);
+    expect(box.checked).toBe(false);
   });
 });
 

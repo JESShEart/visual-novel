@@ -18,7 +18,7 @@ function toggleFullscreen() {
 }
 
 /**
- * The full screen button, left of the mute button in the top right corner. It's
+ * The full screen button, in the very top right corner, right of the mute button. It's
  * left out where the browser has no full screen for a page, such as Safari on iPhone.
  */
 export default function FullscreenControl() {

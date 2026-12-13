@@ -5,7 +5,7 @@
  *   npm run release -- minor         0.1.0 to 0.2.0 (or major)
  *   npm run release -- --no-push     everything but the two pushes, to look it over first
  *
- * It checks both repositories are clean and up to date on master, runs the lint
+ * It checks both repositories are clean and up to date on their default branches, runs the lint
  * and tests, bumps the version in package.json, builds, copies dist/ into the
  * demos repository's visual-novel/ folder, commits both, tags this one v<version>
  * and pushes both. GitHub Pages serves the demos repository, so the push is the
@@ -22,7 +22,9 @@ const GAME = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMOS = resolve(process.env.DEMOS_DIR ?? join(GAME, '..', 'demos'));
 const DEMO_FOLDER = join(DEMOS, 'visual-novel');
 const SITE_URL = 'https://jessheart.github.io/demos/visual-novel/';
-const BRANCH = 'master';
+/** Each repository's default branch, where releases are made from and pushed to. */
+const GAME_BRANCH = 'main';
+const DEMOS_BRANCH = 'master';
 const BUMPS = ['patch', 'minor', 'major'];
 
 const args = process.argv.slice(2);
@@ -58,13 +60,13 @@ function stop(message) {
 // a command that fails outside the build steps stops the release with its message, not a stack trace
 process.on('uncaughtException', (error) => stop(error.message));
 
-/** Stops unless the repository is on master with nothing uncommitted or unpushed, and pulls the latest. */
-function checkRepository(dir, name) {
+/** Stops unless the repository is on its branch with nothing uncommitted or unpushed, and pulls the latest. */
+function checkRepository(dir, name, branch) {
   if (!existsSync(join(dir, '.git'))) { stop(`no ${name} repository at ${dir}. Clone it there or set DEMOS_DIR.`); }
-  if (read(dir, 'git', 'branch', '--show-current') !== BRANCH) { stop(`${name} isn't on ${BRANCH}.`); }
+  if (read(dir, 'git', 'branch', '--show-current') !== branch) { stop(`${name} isn't on ${branch}.`); }
   if (read(dir, 'git', 'status', '--porcelain')) { stop(`${name} has uncommitted changes.`); }
   run(dir, 'git', 'pull', '--ff-only');
-  if (read(dir, 'git', 'rev-list', '--count', `origin/${BRANCH}..HEAD`) !== '0') { stop(`${name} has unpushed commits.`); }
+  if (read(dir, 'git', 'rev-list', '--count', `origin/${branch}..HEAD`) !== '0') { stop(`${name} has unpushed commits.`); }
 }
 
 /** Puts back everything the release changed before it committed. */
@@ -77,8 +79,8 @@ function undo() {
 if (!BUMPS.includes(bump)) { stop(`"${bump}" isn't one of ${BUMPS.join(', ')}.`); }
 
 step('Checking both repositories');
-checkRepository(GAME, 'the game');
-checkRepository(DEMOS, 'demos');
+checkRepository(GAME, 'the game', GAME_BRANCH);
+checkRepository(DEMOS, 'demos', DEMOS_BRANCH);
 
 step('Lint and tests');
 run(GAME, 'npm', 'run', 'lint');
@@ -111,8 +113,8 @@ run(DEMOS, 'git', 'commit', '-m', `Visual Novel ${tag}`);
 
 if (!push) {
   console.log(`\n${tag} is committed and tagged, but not pushed. To publish it:`);
-  console.log(`  git -C "${GAME}" push --atomic origin ${BRANCH} ${tag}`);
-  console.log(`  git -C "${DEMOS}" push origin ${BRANCH}`);
+  console.log(`  git -C "${GAME}" push --atomic origin ${GAME_BRANCH} ${tag}`);
+  console.log(`  git -C "${DEMOS}" push origin ${DEMOS_BRANCH}`);
   console.log('To drop it instead:');
   console.log(`  git -C "${GAME}" tag -d ${tag} && git -C "${GAME}" reset --hard HEAD~1`);
   console.log(`  git -C "${DEMOS}" reset --hard HEAD~1`);
@@ -120,7 +122,7 @@ if (!push) {
 }
 
 step('Pushing');
-run(GAME, 'git', 'push', '--atomic', 'origin', BRANCH, tag);
-run(DEMOS, 'git', 'push', 'origin', BRANCH);
+run(GAME, 'git', 'push', '--atomic', 'origin', GAME_BRANCH, tag);
+run(DEMOS, 'git', 'push', 'origin', DEMOS_BRANCH);
 
 console.log(`\nReleased ${tag}. GitHub Pages updates ${SITE_URL} in a minute or two.`);
