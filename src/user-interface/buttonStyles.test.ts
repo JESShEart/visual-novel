@@ -63,4 +63,11 @@ describe('button styles', () => {
     const offenders = ALL_RULES.filter((rule) => /:hover/.test(rule.selector) && /:focus/.test(rule.selector) && !allowed(rule));
     expect(offenders.map(describeRule)).toEqual([]);
   });
+
+  it('keeps a button the same size when it is switched on or pressed', () => {
+    // a bolder font, a thicker edge or new padding would shift the buttons beside it
+    const sizing = /(^|[;\s])(font-weight|font-size|padding[\w-]*|border(-width)?|width|height|display|gap)\s*:/;
+    const offenders = ALL_RULES.filter((rule) => /\[aria-pressed='true'\]|:active/.test(rule.selector) && sizing.test(rule.body));
+    expect(offenders.map(describeRule)).toEqual([]);
+  });
 });

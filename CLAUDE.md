@@ -71,7 +71,11 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
 - **States:**
   - Hover lightens the button and glows, and may lift it a little.
   - Pressing darkens it and nudges it down.
-  - A selected toggle shows a check mark and an accent edge.
+  - A selected toggle shows a check mark and an accent edge. Every toggle keeps room for the mark, so picking one moves
+    nothing.
+  - Switching a button on or pressing it never changes its size: no bold, thicker edges or new padding, which would
+    shift the buttons beside it. Change colours instead, as Auto and Skip fill in while on. `buttonStyles.test.ts`
+    checks this.
   - Disabled shows the plain cursor. Dashed edges mean "not available" or "empty", so don't use dashes for anything else.
 - **Keyboard focus is one ring.** `focus-ring.css` draws it on `:focus-visible` for every button, link and input. It is
   never drawn on hover.
@@ -117,6 +121,9 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
 - Shortcuts are bare keys. With Ctrl, Alt or Command held they don't fire, so the browser keeps its own shortcuts.
 - Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound. In full screen the browser keeps
   Esc to leave full screen, so anything Esc does in the game also needs a rebindable key, like M for the menu.
+- The save and load screen moves between slots as one grid laid out page after page (`slotGrid.ts`). Any arrow key,
+  Page Up, Page Down, Home or End starts it from wherever focus is, and Left and Right turn the page at the edges.
+  Keys a screen uses to scroll or move never close it, even when they're bound to the action that opened it.
 - A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
 
 ## Fonts
