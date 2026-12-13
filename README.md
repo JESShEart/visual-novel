@@ -92,11 +92,12 @@ the new story; when it can't, the game says so and returns to the title screen.
 
 ### Options
 
-- **Audio:** master, music, sound effects and voice volumes, and mute.
+- **Audio:** master, music, sound effects and voice volumes, and mute all sound (also the speaker button in the top
+  right corner, beside full screen).
 - **Text:** text speed, auto delay, skip read text only, text size, and text box opacity, with a preview.
 - **Controls:** every keyboard shortcut, to see, rebind or turn off.
 - **Display:** theme (System, Light or Dark). System follows the device's own setting.
-- **Accessibility:** reduce motion (System, Reduce or Full), high contrast, readable text (more spacing in the same
+- **Accessibility:** reduce motion (System, Reduce or Full), and checkboxes for high contrast, readable text (more spacing in the same
   font), and screen reader announcements of each line.
 - **Data:** export and import saves, forget read lines, reset options, delete all data.
 - **About:** credits and the version.

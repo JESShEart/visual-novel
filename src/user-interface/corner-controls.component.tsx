@@ -7,23 +7,24 @@ import {updateSettings, useSettings} from './settingsStore';
 import {ABOVE_OVERLAY_ATTRIBUTE} from './useModal';
 
 /**
- * Full screen and mute, in that order in the top right corner of every screen,
- * usable above every overlay. Volumes are in Options > Audio.
+ * Mute all sound, then full screen in the very corner, as on most web players,
+ * in the top right of every screen, usable above every overlay, so neither needs a trip to Options.
+ * Volumes are in Options > Audio.
  */
 export default function CornerControls() {
   const {muted} = useSettings().audio;
   return (
     <div className='corner-controls' {...{[ABOVE_OVERLAY_ATTRIBUTE]: ''}}>
-      <FullscreenControl/>
       <GameButton
         variant='icon'
         aria-pressed={muted}
-        aria-label={muted ? 'Unmute' : 'Mute'}
-        title={muted ? 'Unmute' : 'Mute'}
+        aria-label='Mute all sound'
+        title={muted ? 'Sound is off. Press to turn it on.' : 'Mute all sound'}
         onClick={() => { updateSettings({audio: {muted: !muted}}); clickSound(); }}
       >
-        <Icon name={muted ? 'musicOff' : 'music'}/>
+        <Icon name={muted ? 'soundOff' : 'sound'}/>
       </GameButton>
+      <FullscreenControl/>
     </div>
   );
 }

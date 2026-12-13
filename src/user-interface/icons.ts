@@ -1,3 +1,4 @@
+/* eslint-disable max-len -- SVG path data */
 /*
  * Icon shapes from Lucide (https://lucide.dev), ISC License,
  * Copyright (c) Lucide Icons and Contributors. See src/user-interface/icons-LICENSE.txt.
@@ -66,18 +67,17 @@ export const ICONS = {
     ['path', {d: 'M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z'}],
     ['path', {d: 'M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z'}],
   ],
-  // lucide: music
-  music: [
-    ['path', {d: 'M9 18V5l12-2v13'}],
-    ['circle', {cx: '6', cy: '18', r: '3'}],
-    ['circle', {cx: '18', cy: '16', r: '3'}],
+  // lucide: volume-2
+  sound: [
+    ['path', {d: 'M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z'}],
+    ['path', {d: 'M16 9a5 5 0 0 1 0 6'}],
+    ['path', {d: 'M19.364 18.364a9 9 0 0 0 0-12.728'}],
   ],
-  // lucide: music, with a slash across it
-  musicOff: [
-    ['path', {d: 'M9 18V5l12-2v13'}],
-    ['circle', {cx: '6', cy: '18', r: '3'}],
-    ['circle', {cx: '18', cy: '16', r: '3'}],
-    ['path', {d: 'm2 2 20 20'}],
+  // lucide: volume-x
+  soundOff: [
+    ['path', {d: 'M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z'}],
+    ['line', {x1: '22', x2: '16', y1: '9', y2: '15'}],
+    ['line', {x1: '16', x2: '22', y1: '9', y2: '15'}],
   ],
   // lucide: maximize
   fullscreen: [

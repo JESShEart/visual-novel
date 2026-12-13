@@ -51,6 +51,17 @@
   gap: 12px;
 }
 
+.options-checkbox-row {
+  cursor: pointer;
+}
+
+.options-checkbox {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  cursor: pointer;
+}
+
 .options-slider {
   display: inline-flex;
   align-items: center;

@@ -118,6 +118,22 @@ describe('controls', () => {
   });
 });
 
+describe('mute', () => {
+  it('is one setting, on the corner button and as a checkbox in Options', () => {
+    render(<App/>);
+    const corner = button('Mute all sound');
+    expect(corner.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(button('Options'));
+    const box = screen.getByRole('checkbox', {name: 'Mute all sound'}) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    expect(box.checked).toBe(true);
+    expect(corner.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(corner);
+    expect(box.checked).toBe(false);
+  });
+});
+
 describe('dark mode', () => {
   it('follows the device by default', () => {
     render(<App/>);
