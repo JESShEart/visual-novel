@@ -2,11 +2,16 @@ import {RefObject, useEffect, useRef} from 'react';
 
 /** Marks an element that stays usable above every overlay, like the mute and full screen buttons. */
 export const ABOVE_OVERLAY_ATTRIBUTE = 'data-above-overlay';
-/** The open overlays, oldest first. Only the top one answers Esc and right click, so one press closes one overlay. */
-const openModals: HTMLElement[] = [];
+/**
+ * Marks each open overlay with when it opened. Only the newest answers Tab, Esc and right click, so one press acts
+ * once. The marks live on the page, not in this module, so a hot reload in development can't leave an older overlay
+ * thinking it's still on top, and moving focus twice for one Tab.
+ */
+const OPENED_AT = 'data-modal-opened-at';
+const openModals = () => Array.from(document.querySelectorAll<HTMLElement>(`[${OPENED_AT}]`));
 
 /** How many overlays are open, so a shortcut can close the screen it opened only when nothing is open on top of it. */
-export const openModalCount = (): number => openModals.length;
+export const openModalCount = (): number => openModals().length;
 
 const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -88,8 +93,10 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
     // otherwise the browser decides, as it does for any focus
     target?.focus(quiet ? {preventScroll: true, focusVisible: false} : {preventScroll: true});
 
-    openModals.push(dialog);
-    const isTop = () => openModals.at(-1) === dialog;
+    // later than every overlay already open, even within the same millisecond
+    const openedAt = Math.max(performance.now(), ...openModals().map((other) => Number(other.getAttribute(OPENED_AT)) + 0.001));
+    dialog.setAttribute(OPENED_AT, String(openedAt));
+    const isTop = () => openModals().every((other) => other === dialog || Number(other.getAttribute(OPENED_AT)) < openedAt);
     const onKey = (e: KeyboardEvent) => {
       if (!isTop()) { return; }
       if (e.key === 'Escape' && closable) { closeRef.current?.(); }
@@ -114,7 +121,7 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
     window.addEventListener('contextmenu', onContextMenu);
 
     return () => {
-      openModals.splice(openModals.indexOf(dialog), 1);
+      dialog.removeAttribute(OPENED_AT);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('contextmenu', onContextMenu);
       restoreInert();

@@ -103,6 +103,28 @@ it('leaves Tab to the top dialog when one is open on another', () => {
   expect(document.activeElement).toBe(button('Nested'));
 });
 
+it('moves focus once per Tab even after a hot reload loads this module a second time', async () => {
+  // the save screen opened before the reload keeps the old copy; the confirmation inside it opens with the new one
+  vi.resetModules();
+  const reloaded = await import('./useModal');
+  function Reloaded() {
+    const ref = useRef<HTMLDivElement>(null);
+    reloaded.useModal(ref, {onClose: () => undefined});
+    return <div ref={ref} role='dialog'><button>Cancel</button><button>Yes</button></div>;
+  }
+  function Outer() {
+    const ref = useRef<HTMLDivElement>(null);
+    const [open, setOpen] = useState(false);
+    useModal(ref, {onClose: () => undefined});
+    return <div ref={ref} role='dialog'><button onClick={() => setOpen(true)}>Ask</button>{open && <Reloaded/>}</div>;
+  }
+  render(<Outer/>);
+  fireEvent.click(button('Ask'));
+  expect(document.activeElement).toBe(button('Cancel'));
+  tab();
+  expect(document.activeElement).toBe(button('Yes'));
+});
+
 it('stays open when something outside it takes focus', () => {
   render(<Screen/>);
   fireEvent.click(button('Open'));
