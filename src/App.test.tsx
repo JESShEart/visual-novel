@@ -111,6 +111,16 @@ describe('closing screens', () => {
     expect(screen.queryByRole('dialog', {name: 'History'})).toBeNull();
   });
 
+  it('keeps History open on Up and Page Up, which scroll it', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.keyDown(window, {key: 'ArrowUp'});
+    expect(screen.getByRole('dialog', {name: 'History'})).toBeTruthy();
+    fireEvent.keyDown(window, {key: 'ArrowUp'});
+    fireEvent.keyDown(window, {key: 'PageUp'});
+    expect(screen.getByRole('dialog', {name: 'History'})).toBeTruthy();
+  });
+
   it('closes only the top screen on Esc or a right click', () => {
     render(<App/>);
     fireEvent.click(button('New Story'));
@@ -139,19 +149,98 @@ describe('closing screens', () => {
 });
 
 describe('save screen', () => {
-  it('moves between slots with the arrow keys', () => {
+  const openSave = () => {
     render(<App/>);
     fireEvent.click(button('New Story'));
     fireEvent.click(button('Save'));
-    const slot1 = button(/^Slot 1/);
-    slot1.focus();
-    fireEvent.keyDown(slot1, {key: 'ArrowRight'});
-    expect(document.activeElement).toBe(button(/^Slot 2/));
-    fireEvent.keyDown(document.activeElement!, {key: 'ArrowDown'});
-    expect(document.activeElement).toBe(button(/^Slot 4/));
-    fireEvent.keyDown(document.activeElement!, {key: 'ArrowUp'});
-    fireEvent.keyDown(document.activeElement!, {key: 'ArrowLeft'});
-    expect(document.activeElement).toBe(slot1);
+  };
+  const press = (key: string) => fireEvent.keyDown(document.activeElement!, {key});
+  const focused = () => document.activeElement?.getAttribute('aria-label');
+  const onPage = (name: string) => expect(button(name).getAttribute('aria-pressed')).toBe('true');
+
+  it('moves between slots with the arrow keys', () => {
+    openSave();
+    button(/^Slot 1/).focus();
+    press('ArrowRight');
+    expect(focused()).toMatch(/^Slot 2/);
+    press('ArrowDown');
+    expect(focused()).toMatch(/^Slot 4/);
+    press('ArrowUp');
+    press('ArrowLeft');
+    expect(focused()).toMatch(/^Slot 1/);
+  });
+
+  it('starts moving between slots from anywhere on the screen', () => {
+    openSave();
+    button('Close').focus();
+    press('ArrowDown');
+    expect(focused()).toMatch(/^Slot 1/);
+    // and comes back to the slot it left
+    press('ArrowRight');
+    button('Page 1').focus();
+    press('ArrowLeft');
+    expect(focused()).toMatch(/^Slot 2/);
+  });
+
+  it('turns the page past the edge column, keeping the row', () => {
+    openSave();
+    button(/^Slot 4/).focus();
+    press('ArrowRight');
+    onPage('Page 2');
+    expect(focused()).toMatch(/^Slot 9/);
+    expect(screen.getByText('Page 2 of 5').getAttribute('role')).toBe('status');
+    press('ArrowLeft');
+    onPage('Page 1');
+    expect(focused()).toMatch(/^Slot 4/);
+  });
+
+  it('reaches the autosave and quicksave on the left of page 1', () => {
+    openSave();
+    button(/^Slot 5/).focus();
+    press('ArrowLeft');
+    onPage('Autosave and quicksave');
+    expect(focused()).toMatch(/^Quicksave/);
+    press('ArrowLeft');
+    expect(focused()).toMatch(/^Autosave/);
+    press('ArrowLeft');
+    expect(focused()).toMatch(/^Autosave/);
+  });
+
+  it('stops at the last page instead of wrapping', () => {
+    openSave();
+    fireEvent.click(button('Page 5'));
+    button(/^Slot 30/).focus();
+    press('ArrowRight');
+    press('PageDown');
+    onPage('Page 5');
+    expect(focused()).toMatch(/^Slot 30/);
+  });
+
+  it('turns pages with Page Up and Page Down, and jumps with Home and End', () => {
+    openSave();
+    button(/^Slot 3/).focus();
+    press('PageDown');
+    onPage('Page 2');
+    expect(focused()).toMatch(/^Slot 9/);
+    press('End');
+    expect(focused()).toMatch(/^Slot 12/);
+    press('Home');
+    expect(focused()).toMatch(/^Slot 7/);
+    press('PageUp');
+    onPage('Page 1');
+    expect(focused()).toMatch(/^Slot 1/);
+  });
+
+  it('leaves the arrow keys alone while a confirmation is open', () => {
+    openSave();
+    fireEvent.click(button(/^Slot 1/));
+    fireEvent.click(button(/^Slot 1/));
+    const dialog = screen.getByRole('alertdialog', {name: 'Overwrite this save?'});
+    const focusedBefore = document.activeElement;
+    expect(dialog.contains(focusedBefore)).toBe(true);
+    press('ArrowRight');
+    expect(document.activeElement).toBe(focusedBefore);
+    onPage('Page 1');
   });
 
   it('lands on an empty slot while loading, but does nothing when it is picked', () => {

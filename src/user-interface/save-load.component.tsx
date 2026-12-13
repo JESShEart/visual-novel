@@ -1,4 +1,4 @@
-import {KeyboardEvent, useRef, useState} from 'react';
+import {FocusEvent, KeyboardEvent, useEffect, useRef, useState} from 'react';
 import {ISave} from '../engine/save/SaveFormat';
 import {clickSound, SOUNDS} from './audio';
 import ConfirmDialog from './confirm-dialog.component';
@@ -11,6 +11,7 @@ import {
   deleteSlot, MANUAL_SLOTS, PAGE_COUNT, readSlot, SlotId, slotLabel, SLOTS_PER_PAGE, SlotState, useSavesVersion,
 } from './saveStore';
 import SceneThumbnail from './scene-thumbnail.component';
+import {moveInSlotGrid, NAVIGATION_KEYS} from './slotGrid';
 import {useModal} from './useModal';
 
 export type SaveLoadMode = 'save' | 'load';
@@ -32,18 +33,17 @@ interface IProps {
 
 /** The grid's columns, so Up and Down move a whole row. Keep in step with save-load.component.css. */
 const GRID_COLUMNS = 2;
-const ARROW_STEP: Readonly<Record<string, number>> = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -GRID_COLUMNS, ArrowDown: GRID_COLUMNS};
 
-/** The arrow keys move focus from slot to slot, as in a grid. */
-function moveAcrossGrid(e: KeyboardEvent<HTMLDivElement>) {
-  const step = ARROW_STEP[e.key];
-  if (!step || !(e.target instanceof HTMLElement)) { return; }
-  const tiles = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('.save-slot-tile'));
-  const index = tiles.indexOf(e.target);
-  const next = tiles[index + step];
-  if (index < 0 || !next) { return; }
-  e.preventDefault();
-  next.focus();
+/** Fields that need the arrow keys for themselves, like text and sliders, so the grid leaves them alone. */
+const isField = (target: EventTarget) =>
+  target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
+
+const slotsIn = (grid: HTMLElement | null) => Array.from(grid?.querySelectorAll<HTMLElement>('.save-slot') ?? []);
+
+/** Focuses a slot's tile, or the last slot when the page has fewer. */
+function focusSlot(grid: HTMLElement | null, index: number) {
+  const slots = slotsIn(grid);
+  slots[Math.min(index, slots.length - 1)]?.querySelector<HTMLElement>('.save-slot-tile')?.focus();
 }
 
 const slotsOn = (page: Page): readonly SlotId[] =>
@@ -128,8 +128,53 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
 
   const pages: Page[] = ['auto', ...Array.from({length: PAGE_COUNT}, (_, i) => i + 1)];
 
+  // the arrow keys, Page Up, Page Down, Home and End move between slots from anywhere on the screen
+  const gridRef = useRef<HTMLDivElement>(null);
+  /** The slot last focused, so a key pressed elsewhere on the screen comes back to it. */
+  const lastSlot = useRef(0);
+  /** The slot to focus once a key has turned the page. */
+  const focusAfterTurn = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (focusAfterTurn.current === undefined) { return; }
+    focusSlot(gridRef.current, focusAfterTurn.current);
+    focusAfterTurn.current = undefined;
+  }, [page]);
+
+  const rememberSlot = (e: FocusEvent<HTMLDivElement>) => {
+    const slot = e.target.closest('.save-slot');
+    if (slot) { lastSlot.current = slotsIn(gridRef.current).indexOf(slot as HTMLElement); }
+  };
+
+  const navigate = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (pending || e.ctrlKey || e.altKey || e.metaKey || !NAVIGATION_KEYS.includes(e.key) || isField(e.target)) { return; }
+    e.preventDefault();
+    const slot = e.target instanceof Element ? e.target.closest('.save-slot') : null;
+    const index = slot ? slotsIn(gridRef.current).indexOf(slot as HTMLElement) : -1;
+    if (index < 0) {
+      // the first key from the header or the back button only steps into the grid
+      focusSlot(gridRef.current, lastSlot.current);
+      return;
+    }
+    const here = pages.indexOf(page);
+    const to = moveInSlotGrid({page: here, index}, e.key, pages.map((p) => slotsOn(p).length), GRID_COLUMNS);
+    if (to.page === here) {
+      focusSlot(gridRef.current, to.index);
+    } else {
+      focusAfterTurn.current = to.index;
+      setPage(pages[to.page]);
+    }
+  };
+
   return (
-    <div ref={ref} className='modal-screen save-load' role='dialog' aria-modal aria-label={mode === 'save' ? 'Save' : 'Load'}>
+    <div
+      ref={ref}
+      className='modal-screen save-load'
+      role='dialog'
+      aria-modal
+      aria-label={mode === 'save' ? 'Save' : 'Load'}
+      onKeyDown={navigate}
+    >
       <div className='modal-screen-header'>
         <GameButton variant='icon' aria-label='Close' title='Close' onClick={() => { clickSound(); onClose(); }}>
           <Icon name='back'/>
@@ -157,7 +202,8 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
           ))}
         </div>
       </div>
-      <div className='modal-screen-body save-load-grid' onKeyDown={moveAcrossGrid}>
+      <p className='visually-hidden' role='status'>{page === 'auto' ? 'Autosave and quicksave' : `Page ${page} of ${PAGE_COUNT}`}</p>
+      <div ref={gridRef} className='modal-screen-body save-load-grid' onFocus={rememberSlot}>
         {slotsOn(page).map((slot) => {
           const state = readSlot(slot);
           return (

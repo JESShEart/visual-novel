@@ -49,6 +49,9 @@ interface IView {
 /** How long the skip key must be held before skipping starts. */
 const HOLD_SKIP_DELAY_MS = 250;
 
+/** Keys a screen uses to scroll or move around, so they never close it, even when bound to the action that opened it. */
+const SCREEN_KEYS: readonly string[] = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+
 function begin(start: GameStart): {runner: StoryRunner, first?: IAdvance, error?: string} {
   const runner = new StoryRunner(story);
   if (start.kind === 'load') {
@@ -254,7 +257,9 @@ export default function Game({start, onLoad, onTitle, onLoadFailed}: IProps) {
     if (action !== 'holdSkip') { cancelHold(); }
     if (e.repeat && action !== 'advance') { return; }
     if (overlay) {
-      // the key that opened a screen closes it again, unless something is open on top of it
+      // the key that opened a screen closes it again, unless something is open on top of it,
+      // or the screen needs the key itself, as History does Up and Page Up to scroll
+      if (SCREEN_KEYS.includes(e.key)) { return; }
       const opens = action === 'menu' ? 'menu' : action === 'options' ? 'options' : action === 'history' ? 'history' : undefined;
       if (opens && opens === overlay && openModalCount() === 1) { e.preventDefault(); setOverlay(undefined); }
       return;

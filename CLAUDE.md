@@ -117,6 +117,9 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
 - Shortcuts are bare keys. With Ctrl, Alt or Command held they don't fire, so the browser keeps its own shortcuts.
 - Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound. In full screen the browser keeps
   Esc to leave full screen, so anything Esc does in the game also needs a rebindable key, like M for the menu.
+- The save and load screen moves between slots as one grid laid out page after page (`slotGrid.ts`). Any arrow key,
+  Page Up, Page Down, Home or End starts it from wherever focus is, and Left and Right turn the page at the edges.
+  Keys a screen uses to scroll or move never close it, even when they're bound to the action that opened it.
 - A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
 
 ## Fonts
