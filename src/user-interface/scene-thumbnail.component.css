@@ -1,0 +1,51 @@
+.scene-thumbnail {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+  flex: 0 0 auto;
+}
+
+.scene-thumbnail-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* the text box as it looks in the game, without the quick menu */
+.scene-thumbnail-box {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 30px;
+  height: 210px;
+  padding: 40px 56px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: rgb(var(--box-rgb) / var(--box-opacity));
+  color: var(--box-text);
+  font-size: 34px;
+  line-height: 1.45;
+}
+
+.scene-thumbnail-box p {
+  margin: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.scene-thumbnail-name {
+  position: absolute;
+  top: -28px;
+  left: 40px;
+  padding: 6px 28px;
+  border-radius: 10px;
+  background: var(--name-bg);
+  color: var(--name-text);
+  font-size: 32px;
+  font-weight: bold;
+}

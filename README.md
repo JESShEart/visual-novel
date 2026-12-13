@@ -1,0 +1,149 @@
+# Untitled Visual Novel
+
+A visual novel shell written in TypeScript and React. The story is written in [ink](https://www.inklestudios.com/ink/)
+by inkle, compiled at build time and run in the browser by [inkjs](https://github.com/y-lohse/inkjs).
+
+The story engine lives in `src/engine` and is pure and unit tested. The React UI lives in `src/user-interface`, and the
+story itself in `src/story`. Conventions for the story, assets, saves, themes, buttons, focus and fonts are in
+[CLAUDE.md](CLAUDE.md). It's built the same way as [Dawnward](https://github.com/JESShEart/rogue-like-deck-builder).
+
+## Requirements
+
+Node.js 20.19 or newer (22 LTS recommended).
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm install` | Install dependencies |
+| `npm start` (or `npm run dev`) | Start the Vite dev server. It also listens on your local network so you can test on a phone. |
+| `npm test` | Run the tests in watch mode (Vitest) |
+| `npm run test:run` | Run the tests once |
+| `npm run lint` | Lint with ESLint |
+| `npm run typecheck` | Type check with TypeScript |
+| `npm run build` | Type check and build for production into `dist/` |
+| `npm run preview` | Serve the production build locally, with the offline service worker |
+| `npm run placeholders` | List the placeholder art and music still in use (see [Assets](#assets)) |
+| `npm run release` | Release a new version to the demo site (see [Releasing](#releasing)) |
+
+## Writing the story
+
+The story starts in `src/story/main.ink`, which pulls in other files with `INCLUDE`. What's there now is placeholder
+writing that exercises the shell. Write a speaker's line as `Name: words`; a line without a name is narration. Stage
+directions are ink tags:
+
+```
+# bg: tavern              show a background (# bg: none clears it)
+# show: mara              put a character on stage, in the center
+# show: mara smile left   ...with a pose, at left, center or right
+# hide: mara              take one character off stage (# hide alone clears everyone)
+# music: journey          crossfade to a track (# music: none stops it)
+# chapter: The Road       the chapter title the save screen shows
+# sfx: chime              play a sound effect once (click, confirm or chime)
+# voice: mara-001         play a voice line once, if there's a file for it
+```
+
+`npm start` compiles the story as you save it and reloads the page. A mistake in the ink shows on the page with its
+file and line, and stops `npm run build`. The full list of tags is in `src/engine/story/tags.ts`.
+
+## Assets
+
+The story names each picture and track by id, and `src/user-interface/assets.ts` finds its file:
+
+- `src/assets/<kind>/<id>.<ext>` holds the real art, music and voices (see [src/assets/README.md](src/assets/README.md)).
+- `src/placeholder-assets/<kind>/<id>.<ext>` holds stand-ins until the real ones arrive
+  (see [src/placeholder-assets/README.md](src/placeholder-assets/README.md)).
+
+To replace a placeholder, add the real file to `src/assets` with the same id and delete the placeholder. The tests fail
+while both are there, and when the story names something with no file at all. When `npm run placeholders` says none are
+left, delete `src/placeholder-assets`. A character with no art yet shows as a plain silhouette, and a background with
+none as a plain gradient, so the story can be written ahead of the art. The app icons in `public/` are placeholders too.
+
+## Playing
+
+| Press | To |
+| --- | --- |
+| Click, Space, Enter, Page Down or Down | Go on (a line still typing finishes first) |
+| 1 to 9 | Pick a choice |
+| L, Page Up, Up or scroll up | Open the history |
+| A | Turn Auto on or off |
+| S, or hold Ctrl | Skip lines you've read (Options > Text can make it skip everything) |
+| H or right click | Hide the text to see the scene; any press brings it back |
+| F5 / F9 | Quicksave / quickload |
+| Esc | Open the menu |
+
+The quick menu along the text box has the same actions. The game autosaves at every choice and when you return to the
+title screen.
+
+### Saves
+
+There's an autosave, a quicksave and five pages of six slots. Each save shows a thumbnail of its scene, the date and time,
+the chapter, the play time and the line on screen. The thumbnail isn't a screenshot: the save keeps the scene (its
+background and who is on stage), and the save screen draws it small, so it costs almost nothing to store and stays
+sharp. Saves are in the browser's storage for the site; Options > Data can export them to a file and import them back.
+
+A save records the story's hash. When the story changes, older saves still load as long as ink can find its place in
+the new story; when it can't, the game says so and returns to the title screen.
+
+### Options
+
+- **Audio:** master, music, sound effects and voice volumes, and mute.
+- **Text:** text speed, auto delay, skip read text only, text size, and text box opacity, with a preview.
+- **Display:** theme (System, Light or Dark). System follows the device's own setting.
+- **Accessibility:** reduce motion (System, Reduce or Full), high contrast, readable text (more spacing in the same
+  font), and screen reader announcements of each line.
+- **Data:** export and import saves, forget read lines, reset options, delete all data.
+- **About:** credits and the version.
+
+## Dev settings
+
+To work on one scene, start New Story at a knot by creating `.env.development.local` in the project folder (git ignores
+it):
+
+```
+# a knot, or knot.stitch, New Story starts at
+VITE_DEV_START_AT=chapter_one
+```
+
+Restart `npm start` after changing the file. A production build ignores it.
+
+## Releasing
+
+The game will be played at https://jessheart.github.io/demos/visual-novel/, which GitHub Pages serves from the
+`visual-novel/` folder of the [demos](https://github.com/JESShEart/demos) repository. A release is one command:
+
+```
+npm run release              # a patch release, 0.1.0 to 0.1.1
+npm run release -- minor     # 0.1.0 to 0.2.0, for a bigger update (or major)
+npm run release -- --no-push # do everything but push, to look it over first; it prints how to push or undo
+```
+
+It needs the demos repository cloned next to this one, as `../demos`, or its path in `DEMOS_DIR`. It then:
+
+1. checks both repositories are on `master` with nothing uncommitted or unpushed, and pulls the latest,
+2. runs the lint and tests,
+3. bumps the version in `package.json`,
+4. builds, and replaces `visual-novel/` in the demos repository with the new `dist/`,
+5. commits both, tags this repository `v<version>`, and pushes both. The push to demos is the deploy.
+
+If the build fails, it puts everything back and commits nothing. The title screen and Options > About show the version,
+read from `package.json` at build time (`__APP_VERSION__` in `vite.config.ts`).
+
+## Installing and offline play
+
+The game is a Progressive Web App, set up by [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) in `vite.config.ts`,
+with the service worker in `src/service-worker/sw.ts`. It caches every file of the game, art and music included, so it
+plays with no connection after the first visit. In Chrome and Edge the title screen shows an Install button while the
+browser offers it, and an Update button when a new version has downloaded. In the installed app the title screen also
+has Quit. The service worker only runs over https or on `localhost`; to try it, run `npm run build` and
+`npm run preview`.
+
+## Credits
+
+The same credits are in the game, in Options > About (`src/user-interface/credits.ts`).
+
+- Created by Jesse Hart ([@JESShEart](https://github.com/JESShEart)). Built with Claude, by Anthropic.
+- Story engine: [ink](https://github.com/inkle/ink) by inkle, run by [inkjs](https://github.com/y-lohse/inkjs), MIT License.
+- Icons: [Lucide](https://lucide.dev), ISC License. See [src/user-interface/icons-LICENSE.txt](src/user-interface/icons-LICENSE.txt).
+- Placeholder art and music: see [src/placeholder-assets/README.md](src/placeholder-assets/README.md).
+- Sound effects are synthesized in code (`src/user-interface/audio.ts`), so they have no license to track.

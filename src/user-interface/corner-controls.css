@@ -1,0 +1,14 @@
+/* full screen and mute, in the stage's top right corner, above every overlay */
+.corner-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 80;
+  display: flex;
+  gap: 12px;
+}
+
+/* gone with the rest of the interface while the player hides it to look at the scene */
+.stage:has(.game.ui-hidden) .corner-controls {
+  display: none;
+}
