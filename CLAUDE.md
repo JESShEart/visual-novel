@@ -31,6 +31,11 @@ doubt, do what Dawnward does.
 - Replacing a placeholder means adding the real file with the same id and deleting the placeholder.
   `assets.test.ts` fails while both exist, and also when the story names an id that has no file.
   `npm run placeholders` lists what is still a placeholder.
+- Characters stand in front of the background: drawn taller than the stage and cut off by its bottom edge, behind the
+  text box. `--character-height` and `--character-drop` in `scene-view.component.css` set that for everyone. To tune
+  one image, put a framing file beside it with the same name (`characters/mara.json` for `characters/mara.webp`, or
+  `mara-smile.json` for one pose) holding any of `scale`, `x` and `y` (`framing.ts`). It belongs to that file, so it
+  goes when a placeholder is replaced, and `assets.test.ts` fails if one has no image.
 
 ## Saves and settings
 

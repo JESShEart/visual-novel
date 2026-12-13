@@ -4,7 +4,7 @@ Stand-ins until the real art and music arrive. Nothing outside this folder point
 the story names an id (`# bg: tavern`) and `src/user-interface/assets.ts` finds the file.
 
 To replace one, put the real file in `src/assets/<kind>/` with the same name (any image or audio
-extension), then delete the placeholder here. `npm run test:run` fails while both are present, and
+extension), then delete the placeholder here, with its framing file (`characters/<id>.json`) if it has one. `npm run test:run` fails while both are present, and
 `npm run placeholders` lists what is still a placeholder. When this folder is empty, delete it and the
 placeholder glob in `assets.ts`.
 
