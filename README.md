@@ -73,8 +73,8 @@ none as a plain gradient, so the story can be written ahead of the art. The app 
 | Esc | Open the menu |
 
 These are the defaults. Options > Controls lists every control, and each key can be removed, added or moved to
-another action; an action with no keys is off. Shortcuts never fire with Ctrl, Alt or Command held, so the browser's own
-shortcuts like Ctrl+A and Ctrl+S keep working. Esc and 1 to 9 can't be rebound. While Auto or Skip is on, a badge in
+another action; an action with no keys is off. Controls are single keys, not combinations, so shortcuts never fire with
+Ctrl, Alt or Command held and the browser's own, like Ctrl+A and Ctrl+S, keep working. Esc and 1 to 9 can't be rebound. While Auto or Skip is on, a badge in
 the top left corner says so and its quick menu button is filled in.
 
 The quick menu along the text box has the same actions. The game autosaves at every choice and when you return to the

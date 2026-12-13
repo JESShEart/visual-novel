@@ -107,6 +107,21 @@ describe('controls', () => {
     expect(button('Auto').getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('turns away key combinations, but takes a modifier key on its own', () => {
+    render(<App/>);
+    fireEvent.click(button('Options'));
+    fireEvent.click(button('Controls'));
+    fireEvent.click(button('Add a key for Skip on or off'));
+    fireEvent.keyDown(window, {key: 'Control', ctrlKey: true});
+    fireEvent.keyDown(window, {key: 'k', ctrlKey: true});
+    expect(screen.getByText('Key combinations aren\'t supported. Press a single key.')).toBeTruthy();
+    expect(button('Press a key for Skip on or off')).toBeTruthy();
+    fireEvent.keyUp(window, {key: 'Control'});
+    fireEvent.keyDown(window, {key: 'Alt', altKey: true});
+    fireEvent.keyUp(window, {key: 'Alt'});
+    expect(button('Remove Alt from Skip on or off')).toBeTruthy();
+  });
+
   it('keeps Esc for itself: it stops listening instead of closing Options', () => {
     render(<App/>);
     fireEvent.click(button('Options'));
