@@ -105,6 +105,14 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
   rest of the interface when the player hides it. Full screen is left out where the browser has none, such as Safari
   on iPhone.
 
+## Controls
+
+- Keyboard shortcuts go through `src/engine/settings/Controls.ts`, so the player can see, rebind and turn off each one
+  in Options > Controls. Don't check `e.key` for a shortcut anywhere else; add an action there instead.
+- Shortcuts are bare keys. With Ctrl, Alt or Command held they don't fire, so the browser keeps its own shortcuts.
+- Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound.
+- A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
+
 ## Fonts
 
 There are two tokens in `src/index.css`:

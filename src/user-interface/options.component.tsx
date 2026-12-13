@@ -4,6 +4,7 @@ import {
 } from '../engine/settings/Settings';
 import {clickSound, SOUNDS} from './audio';
 import ConfirmDialog from './confirm-dialog.component';
+import ControlsOptions from './controls-options.component';
 import {CREDITS} from './credits';
 import GameButton from './game-button.component';
 import {GAME_TITLE} from './gameInfo';
@@ -18,7 +19,7 @@ import TextBox from './text-box.component';
 import {useModal} from './useModal';
 import {GAME_VERSION} from './version';
 
-const SECTIONS = ['Audio', 'Text', 'Display', 'Accessibility', 'Data', 'About'] as const;
+const SECTIONS = ['Audio', 'Text', 'Controls', 'Display', 'Accessibility', 'Data', 'About'] as const;
 type Section = typeof SECTIONS[number];
 
 const THEME_LABEL: {readonly [t in ThemeSetting]: string} = {system: 'System', light: 'Light', dark: 'Dark'};
@@ -238,6 +239,7 @@ export default function Options({onClose}: {onClose: () => void}) {
               <TextPreview speed={charactersPerSecond(text.speed)}/>
             </>
           )}
+          {section === 'Controls' && <ControlsOptions/>}
           {section === 'Display' && (
             <>
               <Row label='Theme' hint='System follows your device&apos;s light or dark setting.'>

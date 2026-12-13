@@ -1,3 +1,5 @@
+import {Bindings, DEFAULT_BINDINGS, readBindings} from './Controls';
+
 /*
  * The player's options. They are kept apart from saves, so they apply to every
  * save, and read back defensively: a missing or bad value takes its default,
@@ -48,11 +50,14 @@ export interface ISettings {
     /** Reads each new line aloud through a screen reader. */
     readonly announceLines: boolean;
   };
+  /** The keyboard controls, rebindable in Options > Controls. */
+  readonly controls: Bindings;
 }
 
 export const DEFAULT_SETTINGS: ISettings = {
   accessibility: {announceLines: true, highContrast: false, readableText: false, reduceMotion: 'system'},
   audio: {master: 0.8, muted: false, music: 0.6, sfx: 0.7, voice: 0.8},
+  controls: DEFAULT_BINDINGS,
   display: {theme: 'system'},
   text: {autoDelay: 1.5, boxOpacity: 0.85, size: 'medium', skipReadOnly: true, speed: 0.6},
 };
@@ -92,6 +97,7 @@ export function readSettings(data: unknown): ISettings {
       sfx: number(audio.sfx, d.audio.sfx),
       voice: number(audio.voice, d.audio.voice),
     },
+    controls: readBindings(isObject(data) ? data.controls : undefined),
     display: {theme: oneOf(display.theme, THEMES, d.display.theme)},
     text: {
       autoDelay: number(text.autoDelay, d.text.autoDelay, AUTO_DELAY_RANGE.min, AUTO_DELAY_RANGE.max),

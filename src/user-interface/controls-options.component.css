@@ -1,0 +1,74 @@
+.controls-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.controls-table th,
+.controls-table td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.controls-table th {
+  width: 360px;
+  font-size: calc(22px * var(--text-scale));
+  font-weight: normal;
+}
+
+.controls-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.controls-table kbd {
+  font-family: var(--font-ui);
+  font-weight: bold;
+}
+
+.controls-key .icon {
+  font-size: 16px;
+  opacity: 0.6;
+}
+
+/* the fixed ways in: shown as plain key caps, not buttons */
+.controls-fixed kbd {
+  padding: 4px 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
+.controls-fixed th {
+  color: var(--text-muted);
+}
+
+.controls-off {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.controls-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 8px;
+}
+
+/* the Add button while it waits for a key */
+.controls-keys .game-button[aria-pressed='true'] {
+  --btn-border: var(--accent);
+  font-weight: bold;
+}
+
+.controls-notice {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--text-muted);
+  font-size: calc(18px * var(--text-scale));
+}

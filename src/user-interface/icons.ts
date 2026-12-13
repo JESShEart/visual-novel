@@ -61,6 +61,11 @@ export const ICONS = {
   play: [
     ['path', {d: 'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z'}],
   ],
+  // lucide: fast-forward
+  skip: [
+    ['path', {d: 'M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z'}],
+    ['path', {d: 'M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z'}],
+  ],
   // lucide: music
   music: [
     ['path', {d: 'M9 18V5l12-2v13'}],
