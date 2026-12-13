@@ -8,7 +8,7 @@
   margin-left: auto;
 }
 
-/* padded for the focus ring, since nothing here scrolls past it */
+/* two columns: GRID_COLUMNS in save-load.component.tsx moves the arrow keys by a row */
 .save-load-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -36,12 +36,12 @@
   transition: border-color 0.12s, box-shadow 0.12s;
 }
 
-.save-slot-tile:not(:disabled):hover {
+.save-slot-tile:not([aria-disabled='true']):hover {
   border-color: var(--accent);
   box-shadow: 0 0 12px var(--glow-color);
 }
 
-.save-slot-tile:not(:disabled):active {
+.save-slot-tile:not([aria-disabled='true']):active {
   background: var(--surface-sunken);
 }
 
@@ -51,7 +51,8 @@
   background: transparent;
 }
 
-.save-slot-tile:disabled {
+.save-slot-tile[aria-disabled='true'] {
+  cursor: default;
   opacity: 0.75;
 }
 

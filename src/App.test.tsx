@@ -138,6 +138,34 @@ describe('closing screens', () => {
   });
 });
 
+describe('save screen', () => {
+  it('moves between slots with the arrow keys', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button('Save'));
+    const slot1 = button(/^Slot 1/);
+    slot1.focus();
+    fireEvent.keyDown(slot1, {key: 'ArrowRight'});
+    expect(document.activeElement).toBe(button(/^Slot 2/));
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowDown'});
+    expect(document.activeElement).toBe(button(/^Slot 4/));
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowUp'});
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowLeft'});
+    expect(document.activeElement).toBe(slot1);
+  });
+
+  it('lands on an empty slot while loading, but does nothing when it is picked', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button('Load'));
+    fireEvent.click(button('Page 1'));
+    const empty = button(/^Slot 1: empty/);
+    expect(empty.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(empty);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+});
+
 describe('controls', () => {
   it('rebinds and turns off keys in Options', () => {
     render(<App/>);

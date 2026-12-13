@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react';
+import {KeyboardEvent, useRef, useState} from 'react';
 import {ISave} from '../engine/save/SaveFormat';
 import {clickSound, SOUNDS} from './audio';
 import ConfirmDialog from './confirm-dialog.component';
@@ -30,6 +30,22 @@ interface IProps {
   onClose: () => void;
 }
 
+/** The grid's columns, so Up and Down move a whole row. Keep in step with save-load.component.css. */
+const GRID_COLUMNS = 2;
+const ARROW_STEP: Readonly<Record<string, number>> = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -GRID_COLUMNS, ArrowDown: GRID_COLUMNS};
+
+/** The arrow keys move focus from slot to slot, as in a grid. */
+function moveAcrossGrid(e: KeyboardEvent<HTMLDivElement>) {
+  const step = ARROW_STEP[e.key];
+  if (!step || !(e.target instanceof HTMLElement)) { return; }
+  const tiles = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('.save-slot-tile'));
+  const index = tiles.indexOf(e.target);
+  const next = tiles[index + step];
+  if (index < 0 || !next) { return; }
+  e.preventDefault();
+  next.focus();
+}
+
 const slotsOn = (page: Page): readonly SlotId[] =>
   (page === 'auto' ? ['auto', 'quick'] : MANUAL_SLOTS.slice((page - 1) * SLOTS_PER_PAGE, page * SLOTS_PER_PAGE));
 
@@ -53,8 +69,9 @@ function SlotTile(
       <button
         type='button'
         className={`save-slot-tile${save ? '' : ' save-slot-tile--empty'}`}
-        disabled={disabled}
-        onClick={onPick}
+        // aria-disabled rather than disabled, so the arrow keys can still land on it
+        aria-disabled={disabled}
+        onClick={() => { if (!disabled) { onPick(); } }}
         aria-label={save
           ? `${label}: ${save.chapter ?? 'Untitled'}, saved ${formatSavedAt(save.savedAt)}`
           : `${label}: ${state.kind === 'unreadable' ? 'can\'t be read' : 'empty'}`}
@@ -140,7 +157,7 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
           ))}
         </div>
       </div>
-      <div className='modal-screen-body save-load-grid'>
+      <div className='modal-screen-body save-load-grid' onKeyDown={moveAcrossGrid}>
         {slotsOn(page).map((slot) => {
           const state = readSlot(slot);
           return (
