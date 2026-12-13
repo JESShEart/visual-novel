@@ -1,0 +1,97 @@
+/*
+ * The shared look of overlays: a full-stage scrim with a panel on it, or a
+ * full-stage screen (save/load, options, history). Each uses useModal.
+ */
+.modal-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--scrim);
+  animation: modal-fade 0.18s ease-out;
+}
+
+.modal-panel {
+  min-width: 520px;
+  max-width: 900px;
+  padding: 36px 44px;
+  box-sizing: border-box;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.modal-panel h2 {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: normal;
+}
+
+.modal-panel p {
+  margin: 0 0 28px;
+  color: var(--text-muted);
+  font-size: calc(22px * var(--text-scale));
+  line-height: 1.45;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+/* a screen that covers the whole stage, with a title bar and a close button */
+.modal-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text);
+  animation: modal-fade 0.18s ease-out;
+}
+
+.modal-screen-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 96px;
+  padding: 0 40px;
+  /* room for the corner controls on the right */
+  padding-right: 160px;
+  flex: 0 0 auto;
+  border-bottom: 2px solid var(--border);
+}
+
+.modal-screen-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: normal;
+}
+
+.modal-screen-body {
+  flex: 1;
+  min-height: 0;
+  padding: 32px 40px;
+}
+
+@keyframes modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.game-menu {
+  min-width: 420px;
+}
+
+.game-menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

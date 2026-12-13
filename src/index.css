@@ -1,0 +1,100 @@
+/*
+ * The game's fonts and colour tokens.
+ *
+ * Fonts:
+ *   --font-ui       everything you read or press: dialogue, menus, buttons
+ *   --font-display  screen titles and the game's name
+ *
+ * Colours come in a dark and a light theme, picked by data-theme on <html>
+ * (user-interface/preferences.ts: System follows the device). Every token is
+ * defined in both, which themes.test.ts checks. The scene's own art isn't themed;
+ * the text box, menus and buttons are.
+ */
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
+    'Droid Sans', 'Helvetica Neue', sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --text-scale: 1;
+  --box-opacity: 0.85;
+}
+
+/* dark, also the look before the settings are read */
+:root,
+:root[data-theme='dark'] {
+  --surface: #17141f;
+  --surface-raised: #241f2e;
+  --surface-sunken: #0e0c14;
+  --text: #f1ece2;
+  --text-muted: #b9b0c6;
+  --accent: #e8b86b;
+  --border: rgba(241, 236, 226, 0.22);
+  --scrim: rgba(8, 6, 12, 0.72);
+  /* the text box's tint, as r g b, drawn at --box-opacity */
+  --box-rgb: 16 14 24;
+  --box-text: #f6f1e7;
+  --name-bg: #e8b86b;
+  --name-text: #231a0c;
+  --btn-bg: #2b2637;
+  --btn-bg-hover: #3b3449;
+  --btn-bg-active: #1c1925;
+  --btn-border: rgba(241, 236, 226, 0.7);
+  --btn-color: #f1ece2;
+  --glow-color: rgba(253, 216, 53, 0.5);
+  --focus-ring-color: #fdd835;
+}
+
+:root[data-theme='light'] {
+  --surface: #f4efe6;
+  --surface-raised: #fffaf2;
+  --surface-sunken: #e6ddce;
+  --text: #2a2233;
+  --text-muted: #5b5166;
+  --accent: #8a4f0c;
+  --border: rgba(42, 34, 51, 0.24);
+  --scrim: rgba(52, 40, 64, 0.45);
+  --box-rgb: 252 248 241;
+  --box-text: #241d2c;
+  --name-bg: #5b3a7a;
+  --name-text: #ffffff;
+  --btn-bg: #fffaf2;
+  --btn-bg-hover: #f1e6d4;
+  --btn-bg-active: #e1d4bf;
+  --btn-border: #6b5d78;
+  --btn-color: #2a2233;
+  --glow-color: rgba(106, 63, 192, 0.35);
+  --focus-ring-color: #6a3fc0;
+}
+
+/* high contrast: plain black or white, solid edges, no muted text */
+:root[data-contrast='high'] {
+  --text-muted: var(--text);
+  --border: var(--text);
+  --btn-border: var(--text);
+}
+
+:root[data-theme='dark'][data-contrast='high'] {
+  --surface: #000000;
+  --surface-raised: #000000;
+  --text: #ffffff;
+  --box-rgb: 0 0 0;
+  --box-text: #ffffff;
+  --btn-bg: #000000;
+  --btn-color: #ffffff;
+}
+
+:root[data-theme='light'][data-contrast='high'] {
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --text: #000000;
+  --box-rgb: 255 255 255;
+  --box-text: #000000;
+  --btn-bg: #ffffff;
+  --btn-color: #000000;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

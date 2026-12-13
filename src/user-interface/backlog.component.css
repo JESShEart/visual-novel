@@ -1,0 +1,36 @@
+.backlog-list {
+  margin: 0;
+  padding-left: 160px;
+  padding-right: 160px;
+  list-style: none;
+  overflow: auto;
+}
+
+.backlog-list li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.backlog-speaker {
+  color: var(--accent);
+  font-size: calc(20px * var(--text-scale));
+  font-weight: bold;
+}
+
+.backlog-text {
+  font-size: calc(24px * var(--text-scale));
+  line-height: 1.5;
+}
+
+:root[data-readable='true'] .backlog-text {
+  line-height: 1.75;
+}
+
+.backlog-choice .backlog-text {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.backlog-empty {
+  color: var(--text-muted);
+}

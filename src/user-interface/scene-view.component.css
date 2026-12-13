@@ -1,0 +1,75 @@
+.scene-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.scene-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: scene-fade-in 0.6s ease-out;
+}
+
+.scene-background--none {
+  background: linear-gradient(#3a3f55, #1b1d29);
+}
+
+.scene-character {
+  position: absolute;
+  bottom: 0;
+  height: 88%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: translateX(-50%);
+  animation: scene-fade-in 0.4s ease-out;
+}
+
+.scene-character img {
+  height: 100%;
+  width: auto;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.45));
+}
+
+.scene-character--left { left: 22%; }
+.scene-character--center { left: 50%; }
+.scene-character--right { left: 78%; }
+
+/* the stand-in for a character with no art */
+.scene-silhouette {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  width: 360px;
+  opacity: 0.85;
+}
+
+.scene-silhouette-head {
+  width: 130px;
+  height: 150px;
+  border-radius: 50%;
+  background: #6c7088;
+}
+
+.scene-silhouette-body {
+  flex: 1;
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 160px 160px 0 0;
+  background: #6c7088;
+  display: grid;
+  place-items: center;
+  color: #1b1d29;
+  font-size: 40px;
+  text-transform: capitalize;
+}
+
+@keyframes scene-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

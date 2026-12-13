@@ -1,0 +1,103 @@
+.game {
+  position: absolute;
+  inset: 0;
+}
+
+.game-ui {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 300px;
+}
+
+/* along the bottom edge of the text box */
+.game-quick-menu {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  bottom: 36px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.game-quick-menu .game-button {
+  padding: 2px 12px;
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+.game-quick-menu .game-button:hover {
+  opacity: 1;
+}
+
+/* Auto and Skip, while on */
+.game-quick-menu .game-button[aria-pressed='true'] {
+  opacity: 1;
+  color: var(--accent);
+  font-weight: bold;
+}
+
+/* choices float over the scene, above the text box */
+.game-choices {
+  position: absolute;
+  left: 50%;
+  top: 110px;
+  bottom: 300px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  width: 900px;
+  animation: game-rise 0.25s ease-out;
+}
+
+.game-choice {
+  width: 100%;
+  background: rgb(var(--box-rgb) / max(var(--box-opacity), 0.85));
+  color: var(--box-text);
+}
+
+.game-end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  background: var(--scrim);
+  color: var(--text);
+}
+
+.game-end h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: normal;
+  color: #fff;
+}
+
+.game-toast {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: rgb(var(--box-rgb) / 0.92);
+  color: var(--box-text);
+  font-size: 20px;
+  animation: game-toast 1.8s ease-out forwards;
+}
+
+@keyframes game-rise {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes game-toast {
+  0% { opacity: 0; }
+  10%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}

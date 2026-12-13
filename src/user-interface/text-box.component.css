@@ -1,0 +1,63 @@
+.text-box {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 30px;
+  height: 230px;
+  padding: 40px 56px 56px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: rgb(var(--box-rgb) / var(--box-opacity));
+  color: var(--box-text);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-contrast='high'] .text-box {
+  background: rgb(var(--box-rgb));
+  border: 3px solid var(--box-text);
+}
+
+.text-box-name {
+  position: absolute;
+  top: -26px;
+  left: 40px;
+  padding: 6px 26px;
+  border-radius: 10px;
+  background: var(--name-bg);
+  color: var(--name-text);
+  font-size: calc(26px * var(--text-scale));
+  font-weight: bold;
+}
+
+.text-box-text {
+  margin: 0;
+  max-height: 100%;
+  overflow: hidden;
+  font-size: calc(28px * var(--text-scale));
+  line-height: 1.5;
+}
+
+:root[data-readable='true'] .text-box-text {
+  line-height: 1.75;
+}
+
+.text-box-untyped {
+  visibility: hidden;
+}
+
+/* a small pulsing marker once the line has finished, to say "press to go on" */
+.text-box-next {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.4em;
+  border-right: 3px solid var(--accent);
+  border-bottom: 3px solid var(--accent);
+  transform: rotate(45deg) translate(-0.15em, -0.15em);
+  animation: text-box-next 1s ease-in-out infinite alternate;
+}
+
+@keyframes text-box-next {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}

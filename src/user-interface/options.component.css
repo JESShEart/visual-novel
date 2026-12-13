@@ -1,0 +1,121 @@
+.options-body {
+  display: flex;
+  gap: 40px;
+}
+
+.options-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 240px;
+  flex: 0 0 auto;
+}
+
+.options-sections .game-button {
+  justify-content: flex-start;
+}
+
+/* padded so the focus ring isn't clipped by the scrolling, with a matching negative margin */
+.options-panel {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+  margin: -8px;
+}
+
+.options-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 72px;
+  border-bottom: 1px solid var(--border);
+}
+
+.options-label {
+  width: 360px;
+  flex: 0 0 auto;
+  font-size: calc(22px * var(--text-scale));
+}
+
+.options-hint {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: calc(16px * var(--text-scale));
+}
+
+.options-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.options-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.options-slider input {
+  width: 360px;
+}
+
+.options-slider output {
+  min-width: 80px;
+  color: var(--text-muted);
+}
+
+.options-choices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* a text box at its real size, to see the text settings */
+.options-preview {
+  position: relative;
+  height: 290px;
+  margin-top: 24px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(#5f6c86, #2b3043);
+}
+
+.options-preview .text-box {
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+}
+
+.options-preview-replay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.options-about h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: normal;
+}
+
+.options-about dl {
+  margin: 24px 0 0;
+  display: grid;
+  gap: 16px;
+}
+
+.options-about dt {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.options-about dd {
+  margin: 2px 0 0;
+  font-size: calc(20px * var(--text-scale));
+}

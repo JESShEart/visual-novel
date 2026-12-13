@@ -1,0 +1,111 @@
+.save-load-modes,
+.save-load-pages {
+  display: flex;
+  gap: 10px;
+}
+
+.save-load-pages {
+  margin-left: auto;
+}
+
+/* padded for the focus ring, since nothing here scrolls past it */
+.save-load-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 28px;
+  align-content: start;
+}
+
+.save-slot {
+  position: relative;
+}
+
+.save-slot-tile {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  width: 100%;
+  height: 196px;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.save-slot-tile:not(:disabled):hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--glow-color);
+}
+
+.save-slot-tile:not(:disabled):active {
+  background: var(--surface-sunken);
+}
+
+/* dashed edges mean empty, as everywhere in the game */
+.save-slot-tile--empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.save-slot-tile:disabled {
+  opacity: 0.75;
+}
+
+.save-slot-blank {
+  display: grid;
+  place-items: center;
+  width: 300px;
+  height: 168px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: 20px;
+}
+
+.save-slot-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding-right: 48px;
+}
+
+.save-slot-label {
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.save-slot-chapter {
+  font-size: calc(22px * var(--text-scale));
+  font-weight: bold;
+}
+
+.save-slot-meta {
+  color: var(--text-muted);
+  font-size: calc(17px * var(--text-scale));
+}
+
+.save-slot-line {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: calc(17px * var(--text-scale));
+  font-style: italic;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.save-slot-delete {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
