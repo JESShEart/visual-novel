@@ -33,8 +33,16 @@ function inertAllBut(root: Element, keep: Element[]): () => void {
   return () => changed.forEach((element) => { element.inert = false; });
 }
 
+/** What Tab stops at while the dialog is open: everything in it, then the elements kept above overlays. */
+function tabStops(dialog: HTMLElement): HTMLElement[] {
+  const kept = Array.from(document.querySelectorAll<HTMLElement>(`[${ABOVE_OVERLAY_ATTRIBUTE}]`))
+    .flatMap((k) => (k.matches(FOCUSABLE) ? [k] : Array.from(k.querySelectorAll<HTMLElement>(FOCUSABLE))));
+  return [...Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)), ...kept]
+    .filter((e) => e.tabIndex >= 0 && !e.closest('[inert], [hidden]'));
+}
+
 interface IModalOptions {
-  /** Closes it on Escape, or when keyboard focus leaves it. Leave out for a dialog that can't be closed. */
+  /** Closes it on Escape or a right click. Leave out for a dialog that can't be closed. */
   onClose?: () => void;
   /** Where focus goes when it opens. Defaults to the first thing in it that takes focus. */
   initialFocus?: RefObject<HTMLElement | null>;
@@ -52,9 +60,11 @@ interface IModalOptions {
  * - everything behind it is inert, so Tab can't reach it, except the music
  *   button and anything else marked to stay above overlays;
  * - focus moves into it when it opens, and back where it was when it closes;
- * - if it can be closed, Escape or a right click closes it, and so does keyboard
- *   focus landing outside it (a click elsewhere, such as on the mute button,
- *   doesn't). With one overlay on another, only the top one closes.
+ * - Tab and Shift+Tab go round it and the buttons kept above overlays, and never
+ *   leave it, so the keyboard can't fall out of a screen or close it by accident;
+ * - if it can be closed, Escape or a right click closes it. A click elsewhere,
+ *   such as on the mute button, doesn't. With one overlay on another, only the
+ *   top one answers.
  */
 export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFocus, quiet = false, returnFocus}: IModalOptions = {}) {
   // read the latest without reopening the dialog when the parent passes a new function
@@ -77,29 +87,33 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
 
     openModals.push(dialog);
     const isTop = () => openModals.at(-1) === dialog;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && closable && isTop()) { closeRef.current?.(); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (!isTop()) { return; }
+      if (e.key === 'Escape' && closable) { closeRef.current?.(); }
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        // Tab goes round the dialog instead of out of it, onto the browser's own toolbar
+        const stops = tabStops(dialog);
+        if (stops.length === 0) { return; }
+        e.preventDefault();
+        const at = stops.indexOf(document.activeElement as HTMLElement);
+        const step = e.shiftKey ? -1 : 1;
+        const next = at < 0 ? (e.shiftKey ? stops.length - 1 : 0) : (at + step + stops.length) % stops.length;
+        stops[next].focus();
+      }
+    };
     // right click closes the top overlay, as it backs out of menus in most games
     const onContextMenu = (e: MouseEvent) => {
       if (!isTop()) { return; }
       e.preventDefault();
       if (closable) { closeRef.current?.(); }
     };
-    const onFocusIn = (e: FocusEvent) => {
-      const next = e.target;
-      // keyboard focus landing outside closes it; a click on the mute button focuses it without :focus-visible, so it doesn't
-      if (closable && isTop() && next instanceof Element && !dialog.contains(next) && next.matches(':focus-visible')) {
-        closeRef.current?.();
-      }
-    };
     window.addEventListener('keydown', onKey);
     window.addEventListener('contextmenu', onContextMenu);
-    document.addEventListener('focusin', onFocusIn);
 
     return () => {
       openModals.splice(openModals.indexOf(dialog), 1);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('contextmenu', onContextMenu);
-      document.removeEventListener('focusin', onFocusIn);
       restoreInert();
       // focus goes back where it was, unless the player already moved it somewhere else
       const active = document.activeElement;

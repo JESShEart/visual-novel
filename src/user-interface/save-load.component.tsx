@@ -64,7 +64,7 @@ function SlotTile(
   const label = slotLabel(slot);
   const save = state.kind === 'saved' ? state.save : undefined;
   return (
-    <div className='save-slot'>
+    <div className='save-slot' data-slot={slot}>
       {/* eslint-disable-next-line no-restricted-syntax -- one-off: a save slot tile, with its thumbnail and details */}
       <button
         type='button'
@@ -140,6 +140,14 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
     focusSlot(gridRef.current, focusAfterTurn.current);
     focusAfterTurn.current = undefined;
   }, [page]);
+
+  // deleting takes away the slot's delete button, which had focus, so focus goes to the emptied slot instead
+  const focusAfterDelete = useRef<SlotId | undefined>(undefined);
+  useEffect(() => {
+    if (pending || focusAfterDelete.current === undefined) { return; }
+    gridRef.current?.querySelector<HTMLElement>(`[data-slot='${focusAfterDelete.current}'] .save-slot-tile`)?.focus();
+    focusAfterDelete.current = undefined;
+  }, [pending]);
 
   const rememberSlot = (e: FocusEvent<HTMLDivElement>) => {
     const slot = e.target.closest('.save-slot');
@@ -234,7 +242,7 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
           message={`${slotLabel(pending.slot)} will be gone for good.`}
           confirmLabel='Yes, delete'
           danger
-          onConfirm={() => { deleteSlot(pending.slot); setPending(undefined); }}
+          onConfirm={() => { deleteSlot(pending.slot); focusAfterDelete.current = pending.slot; setPending(undefined); }}
           onCancel={() => setPending(undefined)}
         />
       )}

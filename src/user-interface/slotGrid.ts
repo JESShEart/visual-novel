@@ -4,7 +4,7 @@
  * on its own.
  *
  *   Left, Right        a slot at a time; past the edge column, onto the previous or next page, same row
- *   Up, Down           a row at a time, stopping at the top and bottom
+ *   Up, Down           a row at a time; past the top or bottom row, onto the previous or next page, same column
  *   Page Up, Page Down the previous or next page, in the same spot
  *   Home, End          the first or last slot on the page
  *
@@ -43,10 +43,15 @@ export function moveInSlotGrid(from: ISlotPosition, key: string, pageSizes: read
     case 'ArrowLeft':
       if (column > 0) { return {index: index - 1, page}; }
       return page > 0 ? {index: clamp(rowOn(page - 1) * columns + columns - 1, pageSizes[page - 1] - 1), page: page - 1} : from;
-    case 'ArrowUp':
-      return index - columns >= 0 ? {index: index - columns, page} : from;
+    case 'ArrowUp': {
+      if (index - columns >= 0) { return {index: index - columns, page}; }
+      if (page === 0) { return from; }
+      const above = pageSizes[page - 1];
+      return {index: clamp((Math.ceil(above / columns) - 1) * columns + column, above - 1), page: page - 1};
+    }
     case 'ArrowDown':
-      return row < Math.ceil(size / columns) - 1 ? {index: clamp(index + columns, size - 1), page} : from;
+      if (row < Math.ceil(size / columns) - 1) { return {index: clamp(index + columns, size - 1), page}; }
+      return page < lastPage ? {index: clamp(column, pageSizes[page + 1] - 1), page: page + 1} : from;
     case 'PageUp':
       return page > 0 ? {index: clamp(index, pageSizes[page - 1] - 1), page: page - 1} : from;
     case 'PageDown':

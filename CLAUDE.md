@@ -98,8 +98,12 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
   another, like save/load, options, history, extras and the in-game menu. It does four things:
   - It makes everything behind the overlay inert.
   - It moves focus in when the overlay opens, and back where it was when it closes.
-  - If the overlay can be closed, Escape or a right click closes it, and so does keyboard focus landing outside it.
-    With one overlay on another, only the top one closes.
+  - Tab and Shift+Tab go round the overlay and the buttons kept above it (mute, full screen), and never leave it, so
+    the keyboard can't fall out of a screen. Esc or the back button is the way out.
+  - If the overlay can be closed, Escape or a right click closes it. With one overlay on another, only the top one
+    closes.
+  - When the element that had focus goes away, as a save slot's delete button does after deleting, put focus on what
+    replaced it, such as the emptied slot, rather than leaving it nowhere.
   - A click elsewhere, such as on the mute button, doesn't close it. A dialog on a scrim (a confirmation, the in-game
     menu) closes its own way on a click outside it: Cancel, or Resume.
   - The key that opened a screen closes it again (M the menu, O Options, the History key History). Other game
@@ -122,7 +126,8 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
 - Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound. In full screen the browser keeps
   Esc to leave full screen, so anything Esc does in the game also needs a rebindable key, like M for the menu.
 - The save and load screen moves between slots as one grid laid out page after page (`slotGrid.ts`). Any arrow key,
-  Page Up, Page Down, Home or End starts it from wherever focus is, and Left and Right turn the page at the edges.
+  Page Up, Page Down, Home or End starts it from wherever focus is, and an arrow key turns the page at the grid's
+  edge.
   Keys a screen uses to scroll or move never close it, even when they're bound to the action that opened it.
 - A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
 
