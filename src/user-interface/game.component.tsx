@@ -23,6 +23,7 @@ import {useSettings} from './settingsStore';
 import {openModalCount} from './useModal';
 import TextBox from './text-box.component';
 import {GAME_VERSION} from './version';
+import {tip} from './tooltip';
 
 export type GameStart = {readonly kind: 'new'} | {readonly kind: 'load', readonly save: ISave};
 
@@ -78,7 +79,7 @@ function QuickButton({label, title, pressed, onClick}: {label: string, title?: s
     <GameButton
       size='small'
       aria-pressed={pressed}
-      title={title}
+      {...(title ? tip(title) : {})}
       // a mouse click leaves focus where it was, so Space goes on reading instead of pressing this again
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => { clickSound(); onClick(); }}

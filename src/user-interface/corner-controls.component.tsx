@@ -5,6 +5,7 @@ import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {updateSettings, useSettings} from './settingsStore';
 import {ABOVE_OVERLAY_ATTRIBUTE} from './useModal';
+import {tip} from './tooltip';
 
 /**
  * Mute all sound, then full screen in the very corner, as on most web players,
@@ -19,7 +20,7 @@ export default function CornerControls() {
         variant='icon'
         aria-pressed={muted}
         aria-label='Mute all sound'
-        title={muted ? 'Sound is off. Press to turn it on.' : 'Mute all sound'}
+        {...tip(muted ? 'Sound is off. Press to turn it on.' : 'Mute all sound')}
         onClick={() => { updateSettings({audio: {muted: !muted}}); clickSound(); }}
       >
         <Icon name={muted ? 'soundOff' : 'sound'}/>

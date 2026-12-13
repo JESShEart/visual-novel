@@ -7,6 +7,7 @@ import Icon from './icon.component';
 import {installGame, updateGame, usePwa} from './pwa';
 import './title-screen.component.css';
 import {GAME_VERSION} from './version';
+import {tip} from './tooltip';
 
 export type TitleAction = 'continue' | 'new' | 'load' | 'options' | 'extras';
 
@@ -58,7 +59,11 @@ export default function TitleScreen({hasSaves, onPick}: IProps) {
       </div>
       <div className='title-screen-corner'>
         {canUpdate && (
-          <GameButton size='small' title='A new version is ready. Your saves carry over.' onClick={() => { clickSound(); updateGame(); }}>
+          <GameButton
+            size='small'
+            {...tip('A new version is ready. Your saves carry over.')}
+            onClick={() => { clickSound(); updateGame(); }}
+          >
             <Icon name='update'/> Update
           </GameButton>
         )}
@@ -66,7 +71,7 @@ export default function TitleScreen({hasSaves, onPick}: IProps) {
         {canInstall && (
           <GameButton
             size='small'
-            title='Add the game to this device as an app, to play offline.'
+            {...tip('Add the game to this device as an app, to play offline.')}
             onClick={() => { clickSound(); void installGame(); }}
           >
             <Icon name='install'/> Install

@@ -132,6 +132,14 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
   Keys a screen uses to scroll or move never close it, even when they're bound to the action that opened it.
 - A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
 
+## Tooltips
+
+- Use the game's tooltip from Dawnward, never a `title` attribute: spread `{...tip('text')}` (or `tip(text, title)` for a
+  bold heading) from `src/user-interface/tooltip.ts` onto the element. The one `TooltipLayer`, mounted in `App.tsx`,
+  shows it on hover, on keyboard focus and on a long press on touch screens, and links it for screen readers.
+  `npm run lint` rejects `title` on elements and `<GameButton>`.
+- A tooltip says what a button does, not its shortcut, unless the shortcut is the point (the quick menu's keys).
+
 ## Fonts
 
 There are two tokens in `src/index.css`:

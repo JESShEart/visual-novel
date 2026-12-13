@@ -13,6 +13,7 @@ import {
 import SceneThumbnail from './scene-thumbnail.component';
 import {moveInSlotGrid, NAVIGATION_KEYS} from './slotGrid';
 import {useModal} from './useModal';
+import {tip} from './tooltip';
 
 export type SaveLoadMode = 'save' | 'load';
 
@@ -95,7 +96,7 @@ function SlotTile(
         </div>
       </button>
       {state.kind !== 'empty' && (
-        <GameButton variant='icon' className='save-slot-delete' aria-label={`Delete ${label}`} title='Delete (Del)' onClick={onDelete}>
+        <GameButton variant='icon' className='save-slot-delete' aria-label={`Delete ${label}`} {...tip('Delete')} onClick={onDelete}>
           <Icon name='remove'/>
         </GameButton>
       )}
@@ -201,7 +202,7 @@ export default function SaveLoad({mode: startMode, canSave = false, onSave, onLo
       onKeyDown={onKeyDown}
     >
       <div className='modal-screen-header'>
-        <GameButton variant='icon' aria-label='Close' title='Close' onClick={() => { clickSound(); onClose(); }}>
+        <GameButton variant='icon' aria-label='Close' {...tip('Close')} onClick={() => { clickSound(); onClose(); }}>
           <Icon name='back'/>
         </GameButton>
         {canSave
