@@ -70,14 +70,18 @@ none as a plain gradient, so the story can be written ahead of the art. The app 
 | S, or hold Ctrl | Skip lines you've read (Options > Text can make it skip everything). Holding Ctrl starts after a moment, so Ctrl shortcuts don't set it off. |
 | H or right click | Hide the text to see the scene; any press brings it back |
 | F5 / F9 | Quicksave / quickload |
-| Esc | Open the menu |
+| M, or Esc | Open the menu (in full screen the browser keeps Esc to leave full screen, so use M) |
+| O | Open Options |
 
 These are the defaults. Options > Controls lists every control, and each key can be removed, added or moved to
-another action; an action with no keys is off. Shortcuts never fire with Ctrl, Alt or Command held, so the browser's own
-shortcuts like Ctrl+A and Ctrl+S keep working. Esc and 1 to 9 can't be rebound. While Auto or Skip is on, a badge in
+another action; an action with no keys is off. Controls are single keys, not combinations, so shortcuts never fire with
+Ctrl, Alt or Command held and the browser's own, like Ctrl+A and Ctrl+S, keep working. Esc and 1 to 9 can't be
+rebound. While Auto or Skip is on, a badge in
 the top left corner says so and its quick menu button is filled in.
 
-The quick menu along the text box has the same actions. The game autosaves at every choice and when you return to the
+On the save and load screen, the arrow keys move between slots. Screens close with Esc, a right click, or the key that
+opened them (M, O or L). A confirmation or the menu also
+closes on a click outside it. The quick menu along the text box has the same actions. The game autosaves at every choice and when you return to the
 title screen.
 
 ### Saves

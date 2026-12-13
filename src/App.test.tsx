@@ -85,6 +85,87 @@ describe('auto and skip', () => {
   });
 });
 
+describe('menu keys', () => {
+  it('opens the menu with M and Options with O, since Esc leaves full screen', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.keyDown(window, {key: 'm'});
+    expect(screen.getByRole('dialog', {name: 'Menu'})).toBeTruthy();
+    fireEvent.click(button('Resume'));
+    fireEvent.keyDown(window, {key: 'o'});
+    expect(screen.getByRole('dialog', {name: 'Options'})).toBeTruthy();
+  });
+});
+
+describe('closing screens', () => {
+  it('closes a screen with the key that opened it', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.keyDown(window, {key: 'm'});
+    expect(screen.getByRole('dialog', {name: 'Menu'})).toBeTruthy();
+    fireEvent.keyDown(window, {key: 'm'});
+    expect(screen.queryByRole('dialog', {name: 'Menu'})).toBeNull();
+    fireEvent.keyDown(window, {key: 'l'});
+    expect(screen.getByRole('dialog', {name: 'History'})).toBeTruthy();
+    fireEvent.keyDown(window, {key: 'l'});
+    expect(screen.queryByRole('dialog', {name: 'History'})).toBeNull();
+  });
+
+  it('closes only the top screen on Esc or a right click', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button('Save'));
+    fireEvent.click(button(/^Slot 1/));
+    fireEvent.click(button(/^Slot 1/));
+    expect(screen.getByRole('alertdialog', {name: 'Overwrite this save?'})).toBeTruthy();
+    fireEvent.keyDown(window, {key: 'Escape'});
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByRole('dialog', {name: 'Save'})).toBeTruthy();
+    fireEvent.contextMenu(window);
+    expect(screen.queryByRole('dialog', {name: 'Save'})).toBeNull();
+    // and the text box is still showing: the right click closed the screen, it didn't hide the text
+    expect(screen.getByRole('toolbar', {name: 'Quick menu'})).toBeTruthy();
+  });
+
+  it('cancels a confirmation on a click outside it', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button('Menu'));
+    fireEvent.click(button('Return to title'));
+    fireEvent.click(document.querySelector('.modal-scrim:last-of-type')!);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByRole('toolbar', {name: 'Quick menu'})).toBeTruthy();
+  });
+});
+
+describe('save screen', () => {
+  it('moves between slots with the arrow keys', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button('Save'));
+    const slot1 = button(/^Slot 1/);
+    slot1.focus();
+    fireEvent.keyDown(slot1, {key: 'ArrowRight'});
+    expect(document.activeElement).toBe(button(/^Slot 2/));
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowDown'});
+    expect(document.activeElement).toBe(button(/^Slot 4/));
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowUp'});
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowLeft'});
+    expect(document.activeElement).toBe(slot1);
+  });
+
+  it('lands on an empty slot while loading, but does nothing when it is picked', () => {
+    render(<App/>);
+    fireEvent.click(button('New Story'));
+    fireEvent.click(button('Load'));
+    fireEvent.click(button('Page 1'));
+    const empty = button(/^Slot 1: empty/);
+    expect(empty.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(empty);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+});
+
 describe('controls', () => {
   it('rebinds and turns off keys in Options', () => {
     render(<App/>);
@@ -105,6 +186,21 @@ describe('controls', () => {
     expect(button('Auto').getAttribute('aria-pressed')).toBe('false');
     fireEvent.keyDown(window, {key: 'h'});
     expect(button('Auto').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('turns away key combinations, but takes a modifier key on its own', () => {
+    render(<App/>);
+    fireEvent.click(button('Options'));
+    fireEvent.click(button('Controls'));
+    fireEvent.click(button('Add a key for Skip on or off'));
+    fireEvent.keyDown(window, {key: 'Control', ctrlKey: true});
+    fireEvent.keyDown(window, {key: 'k', ctrlKey: true});
+    expect(screen.getByText('Key combinations aren\'t supported. Press a single key.')).toBeTruthy();
+    expect(button('Press a key for Skip on or off')).toBeTruthy();
+    fireEvent.keyUp(window, {key: 'Control'});
+    fireEvent.keyDown(window, {key: 'Alt', altKey: true});
+    fireEvent.keyUp(window, {key: 'Alt'});
+    expect(button('Remove Alt from Skip on or off')).toBeTruthy();
   });
 
   it('keeps Esc for itself: it stops listening instead of closing Options', () => {

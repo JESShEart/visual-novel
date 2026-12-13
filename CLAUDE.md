@@ -94,8 +94,12 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
   another, like save/load, options, history, extras and the in-game menu. It does four things:
   - It makes everything behind the overlay inert.
   - It moves focus in when the overlay opens, and back where it was when it closes.
-  - If the overlay can be closed, Escape closes it, and so does keyboard focus landing outside it.
-  - A click elsewhere, such as on the mute button, doesn't close it.
+  - If the overlay can be closed, Escape or a right click closes it, and so does keyboard focus landing outside it.
+    With one overlay on another, only the top one closes.
+  - A click elsewhere, such as on the mute button, doesn't close it. A dialog on a scrim (a confirmation, the in-game
+    menu) closes its own way on a click outside it: Cancel, or Resume.
+  - The key that opened a screen closes it again (M the menu, O Options, the History key History). Other game
+    shortcuts do nothing while an overlay is open.
 - **Kept above overlays:** mark an element with `ABOVE_OVERLAY_ATTRIBUTE` to keep it usable above every overlay. The
   mute and full screen buttons are marked this way.
 - **Focus the game moves on its own** uses `focus({focusVisible: false})`, or `quiet: true` on `useModal`. The browser
@@ -111,7 +115,8 @@ Sizes are `small` (headers and settings), `medium` (the default) and `large` (a 
 - Keyboard shortcuts go through `src/engine/settings/Controls.ts`, so the player can see, rebind and turn off each one
   in Options > Controls. Don't check `e.key` for a shortcut anywhere else; add an action there instead.
 - Shortcuts are bare keys. With Ctrl, Alt or Command held they don't fire, so the browser keeps its own shortcuts.
-- Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound.
+- Esc (menu and closing screens), Tab and 1 to 9 (choices) are fixed and can't be bound. In full screen the browser keeps
+  Esc to leave full screen, so anything Esc does in the game also needs a rebindable key, like M for the menu.
 - A mode the player turns on, like Auto and Skip, shows on the scene itself, not only on its button.
 
 ## Fonts

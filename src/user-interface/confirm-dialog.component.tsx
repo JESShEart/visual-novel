@@ -15,14 +15,18 @@ interface IProps {
   onCancel: () => void;
 }
 
-/** Asks the player to confirm a step. Focus starts on Cancel, so Enter alone never confirms by accident. */
+/**
+ * Asks the player to confirm a step. Focus starts on Cancel, so Enter alone never confirms by accident,
+ * and Esc, a right click or a click outside it all cancel.
+ */
 export default function ConfirmDialog({title, message, confirmLabel, cancelLabel = 'Cancel', danger, onConfirm, onCancel}: IProps) {
   const ref = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   useModal(ref, {onClose: onCancel, initialFocus: cancel});
   return (
-    <div className='modal-scrim'>
+    // clicking outside the dialog is Cancel
+    <div className='modal-scrim' onClick={(e) => { if (e.target === e.currentTarget) { onCancel(); } }}>
       <div ref={ref} className='modal-panel' role='alertdialog' aria-modal aria-labelledby={titleId}>
         <h2 id={titleId}>{title}</h2>
         <p>{message}</p>

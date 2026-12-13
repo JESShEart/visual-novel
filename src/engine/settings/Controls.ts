@@ -11,7 +11,7 @@
  * Fixed, and not listed here: Escape opens the menu and closes screens, and 1 to 9 pick a choice.
  */
 
-export const ACTIONS = ['advance', 'history', 'hide', 'auto', 'skip', 'holdSkip', 'quickSave', 'quickLoad'] as const;
+export const ACTIONS = ['advance', 'history', 'hide', 'auto', 'skip', 'holdSkip', 'quickSave', 'quickLoad', 'menu', 'options'] as const;
 export type Action = typeof ACTIONS[number];
 
 export type Bindings = {readonly [action in Action]: readonly string[]};
@@ -25,6 +25,8 @@ export const ACTION_LABEL: {readonly [action in Action]: string} = {
   holdSkip: 'Skip while held',
   quickSave: 'Quicksave',
   quickLoad: 'Quickload',
+  menu: 'Open the menu',
+  options: 'Options',
 };
 
 export const DEFAULT_BINDINGS: Bindings = {
@@ -36,6 +38,9 @@ export const DEFAULT_BINDINGS: Bindings = {
   holdSkip: ['Control'],
   quickSave: ['F5'],
   quickLoad: ['F9'],
+  // Esc opens the menu too, but in full screen the browser keeps Esc to leave full screen
+  menu: ['m'],
+  options: ['o'],
 };
 
 /** Keys the game keeps for itself, which can't be bound. */

@@ -1,7 +1,13 @@
 import {RefObject, useEffect, useRef} from 'react';
 
-/** Marks an element that stays usable above every overlay, like the music button and the dev-only time travel panel. */
+/** Marks an element that stays usable above every overlay, like the mute and full screen buttons. */
 export const ABOVE_OVERLAY_ATTRIBUTE = 'data-above-overlay';
+/** The open overlays, oldest first. Only the top one answers Esc and right click, so one press closes one overlay. */
+const openModals: HTMLElement[] = [];
+
+/** How many overlays are open, so a shortcut can close the screen it opened only when nothing is open on top of it. */
+export const openModalCount = (): number => openModals.length;
+
 const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -46,8 +52,9 @@ interface IModalOptions {
  * - everything behind it is inert, so Tab can't reach it, except the music
  *   button and anything else marked to stay above overlays;
  * - focus moves into it when it opens, and back where it was when it closes;
- * - if it can be closed, Escape closes it, and so does keyboard focus landing
- *   outside it (a click elsewhere, such as on the music button, doesn't).
+ * - if it can be closed, Escape or a right click closes it, and so does keyboard
+ *   focus landing outside it (a click elsewhere, such as on the mute button,
+ *   doesn't). With one overlay on another, only the top one closes.
  */
 export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFocus, quiet = false, returnFocus}: IModalOptions = {}) {
   // read the latest without reopening the dialog when the parent passes a new function
@@ -68,17 +75,30 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
     // otherwise the browser decides, as it does for any focus
     target?.focus(quiet ? {preventScroll: true, focusVisible: false} : {preventScroll: true});
 
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && closable) { closeRef.current?.(); } };
+    openModals.push(dialog);
+    const isTop = () => openModals.at(-1) === dialog;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && closable && isTop()) { closeRef.current?.(); } };
+    // right click closes the top overlay, as it backs out of menus in most games
+    const onContextMenu = (e: MouseEvent) => {
+      if (!isTop()) { return; }
+      e.preventDefault();
+      if (closable) { closeRef.current?.(); }
+    };
     const onFocusIn = (e: FocusEvent) => {
       const next = e.target;
-      // keyboard focus landing outside closes it; a click on the music button focuses it without :focus-visible, so it doesn't
-      if (closable && next instanceof Element && !dialog.contains(next) && next.matches(':focus-visible')) { closeRef.current?.(); }
+      // keyboard focus landing outside closes it; a click on the mute button focuses it without :focus-visible, so it doesn't
+      if (closable && isTop() && next instanceof Element && !dialog.contains(next) && next.matches(':focus-visible')) {
+        closeRef.current?.();
+      }
     };
     window.addEventListener('keydown', onKey);
+    window.addEventListener('contextmenu', onContextMenu);
     document.addEventListener('focusin', onFocusIn);
 
     return () => {
+      openModals.splice(openModals.indexOf(dialog), 1);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('contextmenu', onContextMenu);
       document.removeEventListener('focusin', onFocusIn);
       restoreInert();
       // focus goes back where it was, unless the player already moved it somewhere else
