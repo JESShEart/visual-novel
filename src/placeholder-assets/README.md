@@ -12,5 +12,6 @@ placeholder glob in `assets.ts`.
 | --- | --- | --- |
 | `backgrounds/*.webp` | Dawnward backgrounds, generated from text-only prompts with Flux | Dawnward's own art, same author |
 | `characters/mara.webp`, `characters/wren.webp` | Dawnward's priestess and sorceress | Dawnward's own art, same author |
+| `characters/wren.json` | Framing for `wren.webp`, scaled down to stand level with Mara | Ours |
 | `music/menu.mp3` | [Calming RPG Town Theme](https://opengameart.org/content/calming-rpg-town-theme) by Destin715 | CC0 1.0 |
 | `music/journey.mp3` | [Fantasy - Grasslands](https://opengameart.org/content/fantasy-grasslands) by Doge | CC0 1.0 |

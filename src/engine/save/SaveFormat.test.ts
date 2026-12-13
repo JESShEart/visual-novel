@@ -23,6 +23,12 @@ describe('SaveFormat', () => {
     expect(fromSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
   });
 
+  it('keeps a mirrored character mirrored, and reads a save from before mirroring as facing the usual way', () => {
+    const flipped = toSave({...input, scene: {...input.scene, characters: [{flipped: true, id: 'wren', position: 'right'}]}}, 0);
+    expect(fromSave(JSON.parse(JSON.stringify(flipped)))?.scene.characters).toEqual([{flipped: true, id: 'wren', position: 'right'}]);
+    expect(fromSave(JSON.parse(JSON.stringify(toSave(input, 0))))?.scene.characters[0].flipped).toBeUndefined();
+  });
+
   it('keeps only the latest history', () => {
     const backlog = Array.from({length: SAVED_BACKLOG + 5}, (_, i) => ({text: `${i}`}));
     const save = toSave({...input, backlog}, 0);

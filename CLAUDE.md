@@ -21,6 +21,8 @@ doubt, do what Dawnward does.
 - Stage directions are ink tags, listed at the top of `src/engine/story/tags.ts`: `# bg:`, `# show:`, `# hide`,
   `# music:`, `# chapter:`, `# sfx:` and `# voice:`. Add new ones there, with a test.
 - `# chapter:` names what the save screen shows, so set it at the start of each chapter or scene.
+- `# show: wren right flip` mirrors a character so two can face each other from one image. It carries over to later
+  `# show:` lines for them, like their position, until `unflip`. Saves keep it, as part of the scene.
 
 ## Assets and placeholders
 
@@ -34,7 +36,8 @@ doubt, do what Dawnward does.
 - Characters stand in front of the background: drawn taller than the stage and cut off by its bottom edge, behind the
   text box. `--character-height` and `--character-drop` in `scene-view.component.css` set that for everyone. To tune
   one image, put a framing file beside it with the same name (`characters/mara.json` for `characters/mara.webp`, or
-  `mara-smile.json` for one pose) holding any of `scale`, `x` and `y` (`framing.ts`). It belongs to that file, so it
+  `mara-smile.json` for one pose) holding any of `scale`, `x`, `y` and `flip` (`framing.ts`). `flip` there is for art drawn facing the other way, so
+  every character faces the same way unless the story flips them. It belongs to that file, so it
   goes when a placeholder is replaced, and `assets.test.ts` fails if one has no image.
 
 ## Saves and settings

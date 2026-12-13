@@ -46,6 +46,11 @@
   filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.45));
 }
 
+/* the art only, so the silhouette's name stays readable */
+.scene-character--mirrored img {
+  transform: scaleX(-1);
+}
+
 .scene-character--left { left: 22%; }
 .scene-character--center { left: 50%; }
 .scene-character--right { left: 78%; }
