@@ -47,7 +47,15 @@ doubt, do what Dawnward does.
 - A save keeps the scene, not a picture. Its thumbnail is the scene drawn small (`scene-thumbnail.component.tsx`).
 - Settings are read with `readSettings`, which fills in a default for anything missing or wrong, so adding an option
   needs no migration.
-- Everything in localStorage is under the `visual-novel/` prefix (`storage.ts`).
+- Everything in localStorage is under the `visual-novel/` prefix (`storage.ts`). localStorage is shared by every game
+  on the demos site, and the prefix is what keeps saves through a move to a new address, so never change it.
+
+## Deploying
+
+- `deploy.json` names the demos site folder the game is released to, folders it has moved from, and `appId`, the
+  installed app's manifest `id`. Nothing else names the folder; the build uses relative paths (`base: './'`).
+- Never change `appId`: a new id is a new app to everyone who installed the game. To move the game, change `folder`
+  and add the old one to `movedFrom` (README.md, "Moving the game to a new address").
 
 ## Themes
 
