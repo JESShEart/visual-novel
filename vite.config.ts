@@ -3,11 +3,13 @@ import react from '@vitejs/plugin-react';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 import inkPlugin from './build/inkPlugin.ts';
+import deploy from './deploy.json' with {type: 'json'};
 import packageJson from './package.json' with {type: 'json'};
 
 export default defineConfig({
   // relative asset paths, so the built game runs from any folder, e.g.
-  // https://jessheart.github.io/demos/visual-novel/ as well as a domain root
+  // https://jessheart.github.io/demos/visual-novel/ as well as a domain root.
+  // Nothing in the build names its folder; deploy.json does, for the release script.
   base: './',
   plugins: [
     // compiles src/story/*.ink when imported; see build/inkPlugin.ts
@@ -20,10 +22,15 @@ export default defineConfig({
       // the game registers it in user-interface/pwa.ts, once the page has loaded
       injectRegister: false,
       manifest: {
-        id: './',
+        // Who the installed app is. A browser resolves it against the origin, not the folder, so
+        // './' would make every game on jessheart.github.io the same app. It names the game, not
+        // its folder, and must never change: a new id is a new app for everyone who installed it.
+        // See "Moving the game to a new address" in README.md.
+        id: deploy.appId,
         name: 'Visual Novel',
         short_name: 'Visual Novel',
         description: 'A visual novel',
+        // the folder the manifest is in, wherever that is; the service worker sits there too
         start_url: './',
         scope: './',
         display: 'standalone',

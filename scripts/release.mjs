@@ -7,21 +7,26 @@
  *
  * It checks both repositories are clean and up to date on their default branches, runs the lint
  * and tests, bumps the version in package.json, builds, copies dist/ into the
- * demos repository's visual-novel/ folder, commits both, tags this one v<version>
- * and pushes both. GitHub Pages serves the demos repository, so the push is the
- * deploy.
+ * demos repository's folder named in deploy.json, commits both, tags this one
+ * v<version> and pushes both. GitHub Pages serves the demos repository, so the push
+ * is the deploy. Folders the game has moved from (movedFrom in deploy.json) get a
+ * page and service worker that send players on; see scripts/moved.mjs.
  *
  * The demos repository is ../demos next to this one, or set DEMOS_DIR.
  */
 import {execFileSync} from 'node:child_process';
-import {cpSync, existsSync, readFileSync, rmSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import deploy from '../deploy.json' with {type: 'json'};
+import {checkDeploy, movedPage, movedServiceWorker} from './moved.mjs';
 
 const GAME = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMOS = resolve(process.env.DEMOS_DIR ?? join(GAME, '..', 'demos'));
-const DEMO_FOLDER = join(DEMOS, 'visual-novel');
-const SITE_URL = 'https://jessheart.github.io/demos/visual-novel/';
+const DEMO_FOLDER = join(DEMOS, deploy.folder);
+const SITE_URL = `https://jessheart.github.io/demos/${deploy.folder}/`;
+/** Every folder of the demos repository that the release writes. */
+const FOLDERS = [deploy.folder, ...deploy.movedFrom];
 /** Each repository's default branch, where releases are made from and pushed to. */
 const GAME_BRANCH = 'main';
 const DEMOS_BRANCH = 'master';
@@ -72,10 +77,13 @@ function checkRepository(dir, name, branch) {
 /** Puts back everything the release changed before it committed. */
 function undo() {
   run(GAME, 'git', 'checkout', '--', 'package.json', 'package-lock.json');
-  run(DEMOS, 'git', 'checkout', '--', 'visual-novel');
-  run(DEMOS, 'git', 'clean', '-fdq', '--', 'visual-novel');
+  // a folder the last release didn't have, as after a move, has nothing to check out
+  run(DEMOS, 'git', 'checkout', 'HEAD', '--', ...FOLDERS.filter(
+    (folder) => read(DEMOS, 'git', 'ls-tree', '--name-only', 'HEAD', folder) !== ''));
+  run(DEMOS, 'git', 'clean', '-fdq', '--', ...FOLDERS);
 }
 
+try { checkDeploy(deploy); } catch (error) { stop(error.message); }
 if (!BUMPS.includes(bump)) { stop(`"${bump}" isn't one of ${BUMPS.join(', ')}.`); }
 
 step('Checking both repositories');
@@ -100,6 +108,15 @@ try {
   // replace the whole folder, so the last release's hashed files don't pile up
   rmSync(DEMO_FOLDER, {recursive: true, force: true});
   cpSync(join(GAME, 'dist'), DEMO_FOLDER, {recursive: true});
+
+  for (const old of deploy.movedFrom) {
+    step(`Sending ${old}/ on to ${deploy.folder}/`);
+    const oldFolder = join(DEMOS, old);
+    rmSync(oldFolder, {recursive: true, force: true});
+    mkdirSync(oldFolder);
+    writeFileSync(join(oldFolder, 'index.html'), movedPage(deploy.folder));
+    writeFileSync(join(oldFolder, 'sw.js'), movedServiceWorker(deploy.folder));
+  }
 } catch (error) {
   undo();
   stop(`${error.message} Nothing was committed, and the changes have been put back.`);
@@ -108,7 +125,7 @@ try {
 step(`Committing and tagging ${tag}`);
 run(GAME, 'git', 'commit', '-m', `Release ${tag}`, '--', 'package.json', 'package-lock.json');
 run(GAME, 'git', 'tag', '-a', tag, '-m', `Release ${tag}`);
-run(DEMOS, 'git', 'add', '--all', '--', 'visual-novel');
+run(DEMOS, 'git', 'add', '--all', '--', ...FOLDERS);
 run(DEMOS, 'git', 'commit', '-m', `Visual Novel ${tag}`);
 
 if (!push) {

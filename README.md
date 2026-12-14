@@ -125,7 +125,8 @@ Restart `npm start` after changing the file. A production build ignores it.
 ## Releasing
 
 The game will be played at https://jessheart.github.io/demos/visual-novel/, which GitHub Pages serves from the
-`visual-novel/` folder of the [demos](https://github.com/JESShEart/demos) repository. A release is one command:
+`visual-novel/` folder of the [demos](https://github.com/JESShEart/demos) repository. That folder is `folder` in
+`deploy.json`, and nothing else names it. A release is one command:
 
 ```
 npm run release              # a patch release, 0.1.0 to 0.1.1
@@ -138,7 +139,8 @@ It needs the demos repository cloned next to this one, as `../demos`, or its pat
 1. checks this repository is on `main` and demos on `master`, both with nothing uncommitted or unpushed, and pulls the latest,
 2. runs the lint and tests,
 3. bumps the version in `package.json`,
-4. builds, and replaces `visual-novel/` in the demos repository with the new `dist/`,
+4. builds, and replaces the `deploy.json` folder in the demos repository with the new `dist/`, and writes a forwarding
+   page into each folder in `movedFrom` (see [Moving the game to a new address](#moving-the-game-to-a-new-address)),
 5. commits both, tags this repository `v<version>`, and pushes both. The push to demos is the deploy.
 
 If the build fails, it puts everything back and commits nothing. The title screen and Options > About show the version,
@@ -166,6 +168,51 @@ plays with no connection after the first visit. In Chrome and Edge the title scr
 browser offers it, and an Update button when a new version has downloaded. In the installed app the title screen also
 has Quit. The service worker only runs over https or on `localhost`; to try it, run `npm run build` and
 `npm run preview`.
+
+Other games share the demos site's origin (`jessheart.github.io`), so the game keeps to its own folder:
+
+- **Its manifest `id`** is `appId` in `deploy.json`, `visual-novel`. A browser resolves the id against the origin, not
+  the folder, so an id of `./` would be `https://jessheart.github.io/` for every game on the site, and installing one
+  would look like installing the other. Never change it: a new id is a new app to everyone who installed the game.
+- **Its `scope`, `start_url` and service worker** are all `./`, the folder the game is served from, so its worker never
+  answers for another game's pages.
+- **Its caches** are workbox's, whose names include the worker's scope, and clearing out an old version only deletes
+  caches of that scope.
+- **Its saves and settings** are in localStorage under `visual-novel/` (`storage.ts`). localStorage belongs to the
+  origin, not the folder, so the prefix is what keeps them apart from other games, and what lets them survive a move.
+
+### Moving the game to a new address
+
+To move the game from `/demos/visual-novel/` to, say, `/demos/new-name/`, change `deploy.json` and release:
+
+```json
+{
+  "appId": "visual-novel",
+  "folder": "new-name",
+  "movedFrom": ["visual-novel"]
+}
+```
+
+The release puts the game in `new-name/` and replaces `visual-novel/` with a page that sends visitors on and a service
+worker that takes the old one's place, deletes the old copy's cached files, unregisters itself and moves any open
+window to the new address (`scripts/moved.mjs`). Keep the old folder in `movedFrom` for good, so a player who comes back
+after months still gets sent on.
+
+Leave these as they are:
+
+- **`appId`.** It's a name, not an address, so `visual-novel` stays right after the game is renamed. Keeping it is what
+  lets the browser treat the new address as the same app.
+- **`STORAGE_PREFIX`** in `storage.ts`. Saves and settings stay where they are, so players keep them across the move.
+- **`EXPORT_FORMAT`** in `saveStore.ts`, so exported saves can still be imported.
+
+What players see:
+
+- **Playing in a browser tab:** the old address and bookmarks forward to the new one, with their saves.
+- **Installed:** the installed app opens at the old address and is forwarded to the new one, saves and all. The new
+  address may show in a bar at the top of the app window, as it's outside the folder the app was installed from.
+  The same id lets a browser recognise the new address as the app already installed, but browsers don't promise to
+  move an installed app's scope, so for a clean window, uninstall and install again from the new address. Nothing is
+  lost doing so.
 
 ## Credits
 
